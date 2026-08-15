@@ -1,0 +1,129 @@
+"""Entrada de linea de comandos.
+
+    personas fetch  --geo us:1
+    personas build  --geo us:1 --slots 13
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import config
+from .personas import build_markdown
+from .sources import meta_ads
+from .sources.census import CensusACS
+from .store import load_duckdb, write_parquet
+from .weights import weighting_table
+
+
+def _latest_raw(source: str) -> Path:
+    root = config.RAW_DIR / source
+    if not root.exists():
+        raise SystemExit(f"no hay crudo de '{source}'. Corre primero: personas fetch")
+    days = sorted((d for d in root.iterdir() if d.is_dir()), reverse=True)
+    for day in days:
+        files = sorted(day.glob("*.json"))
+        if files:
+            return files[0]
+    raise SystemExit(f"no hay archivos crudos en {root}")
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    config.ensure_dirs()
+    src = CensusACS()
+    print(f"Census ACS {src.year}, geografia {args.geo} ...")
+    raw = src.fetch(geo=args.geo)
+    print(f"  crudo -> {raw}")
+
+    df = src.normalize(raw)
+    path = write_parquet(df, src.name, df["as_of"].iloc[0])
+    print(f"  normalizado -> {path}  ({len(df)} filas)")
+
+    if meta_ads.available():
+        m = meta_ads.MetaAdsInsights()
+        print("Meta Insights ...")
+        try:
+            mraw = m.fetch()
+            print(f"  crudo -> {mraw}")
+        except Exception as exc:  # no tumbar el pipeline por una fuente opcional
+            print(f"  omitida: {exc}")
+    else:
+        print("Meta Insights: sin credenciales, se omite (la tabla asumira independencia)")
+
+    load_duckdb()
+    print(f"DuckDB -> {config.DUCKDB_PATH}")
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    config.ensure_dirs()
+    src = CensusACS()
+    raw = _latest_raw(src.name)
+    df = src.normalize(raw)
+
+    geo_id = args.geo_id or df["geo_id"].iloc[0]
+    geo_name = df[df["geo_id"] == geo_id]["geo_name"].iloc[0]
+
+    seed = None
+    if meta_ads.available():
+        try:
+            m = meta_ads.MetaAdsInsights()
+            seed = m.seed(_latest_raw(m.name))
+            print("Semilla de Meta aplicada: la tabla ya no asume independencia.")
+        except Exception as exc:
+            print(f"Semilla de Meta no utilizable ({exc}); se sigue sin ella.")
+
+    dims = tuple(d.strip() for d in args.dims.split(",") if d.strip())
+    table, marg, joint = weighting_table(
+        df, args.slots, geo_id=geo_id, seed=seed, dims=dims
+    )
+    if len(table) > args.slots / 2:
+        print(
+            f"AVISO: {len(table)} segmentos para {args.slots} slots. El reparto va a "
+            "degenerar en un slot por segmento. Usa menos dimensiones en --dims."
+        )
+
+    # el vintage sale del crudo, no de la clase: la procedencia sigue al dato
+    vintage = df["vintage"].iloc[0]
+    md = build_markdown(table, marg, geo_name, vintage, args.slots)
+    config.VAULT_OUT.mkdir(parents=True, exist_ok=True)
+    out_md = config.VAULT_OUT / "personas-ponderadas.md"
+    out_csv = config.VAULT_OUT / "tabla-ponderacion.csv"
+    out_md.write_text(md, encoding="utf-8")
+    table.to_csv(out_csv, index=False)
+
+    print(f"\nSupuesto: {joint.assumption}")
+    print(f"IPF: {joint.iterations} iteraciones, error max {joint.max_error:.2e}\n")
+    print(table[table["slots"] > 0].to_string(index=False))
+    print(f"\n-> {out_md}")
+    print(f"-> {out_csv}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="personas", description=__doc__)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    f = sub.add_parser("fetch", help="baja el crudo de las fuentes disponibles")
+    f.add_argument("--geo", default="us:1", help="us:1 | state:12 | state:*")
+    f.set_defaults(func=cmd_fetch)
+
+    b = sub.add_parser("build", help="construye la tabla y los prompts de persona")
+    b.add_argument("--slots", type=int, default=config.FOCUS_GROUP_SLOTS)
+    b.add_argument("--geo-id", default=None, help="geo_id especifico si bajaste varios")
+    b.add_argument(
+        "--dims",
+        default="age,sex",
+        help="dimensiones de segmentacion. Mas dimensiones = mas segmentos y "
+        "reparto degenerado. Opciones: age, sex, hhsize",
+    )
+    b.set_defaults(func=cmd_build)
+
+    args = p.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

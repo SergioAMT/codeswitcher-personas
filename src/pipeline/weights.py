@@ -1,0 +1,185 @@
+"""De marginales a tabla de ponderacion y reparto de slots.
+
+SE HONESTO CON ESTO, es el corazon del entregable:
+
+ACS publica marginales (edad x vehiculo, sexo x vehiculo, hogar x vehiculo) pero
+no la distribucion conjunta. Con solo marginales y una semilla uniforme, IPF
+converge exactamente al producto exterior, o sea a la hipotesis de independencia.
+No hay magia: hoy el conjunto ASUME que edad, sexo y tamano de hogar son
+independientes entre si, lo cual es falso (los hogares de 4+ personas sesgan
+joven, por ejemplo).
+
+Entonces por que implementar IPF y no solo multiplicar? Porque el dia que Meta
+Insights entregue el cruce real de edad x genero (su breakdown lo da junto), ese
+cruce entra como SEMILLA y el IPF lo rastrilla contra los marginales de Census.
+Ahi el resultado deja de ser independencia y pasa a ser una estimacion real.
+El codigo esta listo para ese dia; mientras tanto reporta su propio supuesto.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from .sources.base import AGE_ORDER, HHSIZE_ORDER, SEX_ORDER
+
+DIMS = {"age": AGE_ORDER, "sex": SEX_ORDER, "hhsize": HHSIZE_ORDER}
+DIM_AXIS = {"age": 0, "sex": 1, "hhsize": 2}
+
+
+@dataclass
+class Joint:
+    array: np.ndarray            # shape (3, 2, 4), suma 1.0
+    seeded: bool                 # True si hubo semilla externa (Meta)
+    iterations: int
+    max_error: float
+
+    @property
+    def assumption(self) -> str:
+        if self.seeded:
+            return "IPF rastrillado sobre semilla externa (edad x genero observado)"
+        return "independencia entre edad, sexo y tamano de hogar (sin semilla)"
+
+
+def marginals(df: pd.DataFrame, geo_id: str | None = None) -> dict[str, pd.Series]:
+    """Convierte conteos a proporciones por dimension.
+
+    Normalizar a proporcion es lo que permite combinar B08014 (trabajadores) con
+    B25045/B08201 (hogares) sin mezclar universos incompatibles.
+    """
+    if geo_id is not None:
+        df = df[df["geo_id"] == geo_id]
+    if df.empty:
+        raise ValueError(f"sin filas para geo_id={geo_id}")
+
+    out: dict[str, pd.Series] = {}
+    for dim, order in DIMS.items():
+        sub = df[df["dimension"] == dim].groupby("category")["value"].sum()
+        missing = [c for c in order if c not in sub.index]
+        if missing:
+            raise ValueError(f"dimension '{dim}' incompleta, faltan: {missing}")
+        sub = sub.reindex(order)
+        total = sub.sum()
+        if total <= 0:
+            raise ValueError(f"dimension '{dim}' suma cero")
+        out[dim] = sub / total
+    return out
+
+
+def ipf(
+    targets: dict[str, pd.Series],
+    seed: np.ndarray | None = None,
+    max_iter: int = 200,
+    tol: float = 1e-10,
+) -> Joint:
+    """Iterative proportional fitting sobre un arreglo (edad, sexo, hogar)."""
+    shape = (len(AGE_ORDER), len(SEX_ORDER), len(HHSIZE_ORDER))
+    seeded = seed is not None
+    arr = np.ones(shape) if seed is None else np.array(seed, dtype=float)
+
+    if arr.shape != shape:
+        raise ValueError(f"la semilla debe tener forma {shape}, llego {arr.shape}")
+    if arr.sum() <= 0:
+        raise ValueError("la semilla suma cero")
+    arr = arr / arr.sum()
+
+    iterations, err = 0, float("inf")
+    for iterations in range(1, max_iter + 1):
+        err = 0.0
+        for dim, axis in DIM_AXIS.items():
+            target = targets[dim].to_numpy()
+            other = tuple(a for a in range(arr.ndim) if a != axis)
+            current = arr.sum(axis=other)
+            err = max(err, float(np.abs(current - target).max()))
+            # evita division por cero en celdas vacias
+            factor = np.divide(
+                target, current, out=np.zeros_like(target), where=current > 0
+            )
+            arr = arr * np.expand_dims(factor, axis=other)
+        arr = arr / arr.sum()
+        if err < tol:
+            break
+
+    return Joint(array=arr, seeded=seeded, iterations=iterations, max_error=err)
+
+
+def allocate_slots(
+    joint: Joint, slots: int, dims: tuple[str, ...] = ("age", "sex")
+) -> pd.DataFrame:
+    """Reparte los slots por resto mayor (Hare) sobre las dimensiones elegidas.
+
+    POR QUE `dims` NO SON SIEMPRE LAS TRES:
+    con 3x2x4 = 24 segmentos y 13 slots, toda celda queda con cuota menor a 1.3 y
+    el reparto degenera en "un slot a cada uno de los 13 mayores". Eso no pondera
+    nada, solo ordena. Para que el peso signifique algo, el numero de segmentos
+    tiene que ser bastante menor que los slots. Con age x sex son 6 segmentos y
+    13 slots, y ahi si aparecen asignaciones de 3 y 4 que reflejan la audiencia.
+
+    Las dimensiones no elegidas no se tiran: se reportan como el valor modal
+    condicional dentro de cada segmento, o sea el perfil mas probable, y sirven
+    como atributo descriptivo de la persona.
+    """
+    for d in dims:
+        if d not in DIM_AXIS:
+            raise ValueError(f"dimension desconocida: {d}")
+
+    keep = tuple(DIM_AXIS[d] for d in dims)
+    drop = tuple(a for a in range(3) if a not in keep)
+
+    collapsed = joint.array.sum(axis=drop) if drop else joint.array
+    quota = collapsed.ravel() * slots
+    base = np.floor(quota).astype(int)
+    remainder = slots - base.sum()
+    if remainder > 0:
+        order = np.argsort(-(quota - base))
+        base[order[:remainder]] += 1
+
+    axis_names = {v: k for k, v in DIM_AXIS.items()}
+    kept_orders = [DIMS[axis_names[a]] for a in keep]
+
+    rows = []
+    for flat_idx, cell in enumerate(np.ndindex(collapsed.shape)):
+        row: dict[str, object] = {}
+        for pos, a in enumerate(keep):
+            row[axis_names[a]] = kept_orders[pos][cell[pos]]
+
+        # valor modal de las dimensiones descartadas, condicionado a esta celda
+        for a in drop:
+            sl: list[object] = [slice(None)] * 3
+            for pos, ka in enumerate(keep):
+                sl[ka] = cell[pos]
+            sub = joint.array[tuple(sl)]
+            axis_in_sub = sum(1 for x in drop if x < a)
+            profile = sub.sum(
+                axis=tuple(i for i in range(sub.ndim) if i != axis_in_sub)
+            ) if sub.ndim > 1 else sub
+            row[axis_names[a]] = DIMS[axis_names[a]][int(np.argmax(profile))]
+            row[f"{axis_names[a]}_modal"] = True
+
+        row["share"] = float(collapsed.ravel()[flat_idx])
+        row["exact_quota"] = float(quota[flat_idx])
+        row["slots"] = int(base[flat_idx])
+        rows.append(row)
+
+    df = pd.DataFrame(rows).sort_values("share", ascending=False).reset_index(drop=True)
+    df.attrs["assumption"] = joint.assumption
+    df.attrs["seeded"] = joint.seeded
+    df.attrs["ipf_iterations"] = joint.iterations
+    df.attrs["ipf_max_error"] = joint.max_error
+    df.attrs["alloc_dims"] = dims
+    df.attrs["descriptive_dims"] = tuple(axis_names[a] for a in drop)
+    return df
+
+
+def weighting_table(
+    df: pd.DataFrame,
+    slots: int,
+    geo_id: str | None = None,
+    seed: np.ndarray | None = None,
+    dims: tuple[str, ...] = ("age", "sex"),
+) -> tuple[pd.DataFrame, dict[str, pd.Series], Joint]:
+    marg = marginals(df, geo_id=geo_id)
+    joint = ipf(marg, seed=seed)
+    return allocate_slots(joint, slots, dims=dims), marg, joint
