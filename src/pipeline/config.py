@@ -26,11 +26,26 @@ RAW_DIR = DATA_DIR / "raw"
 PARQUET_DIR = DATA_DIR / "parquet"
 DUCKDB_PATH = DATA_DIR / "personas.duckdb"
 
-VAULT_OUT = (
-    Path.home()
-    / "Library/CloudStorage/GoogleDrive-pmsergiomorillo@gmail.com"
-    / "My Drive/Sergio Vault/Codeswitcher/focus-group-personas"
-)
+def _find_vault() -> Path:
+    """Ubica la carpeta de entregables sin hardcodear la cuenta de nadie.
+
+    Orden: variable de entorno, luego autodeteccion del Drive montado. El
+    fallback local existe para que el pipeline corra en una maquina sin Drive
+    (CI, otro equipo) en vez de reventar al importar.
+    """
+    override = os.getenv("VAULT_OUT")
+    if override:
+        return Path(override).expanduser()
+
+    subpath = "My Drive/Sergio Vault/Codeswitcher/focus-group-personas"
+    for drive in sorted((Path.home() / "Library/CloudStorage").glob("GoogleDrive-*")):
+        if (drive / "My Drive/Sergio Vault").is_dir():
+            return drive / subpath
+
+    return PROJECT_ROOT / "out"
+
+
+VAULT_OUT = _find_vault()
 
 # ACS 5-year mas reciente publicado.
 ACS_YEAR = int(os.getenv("ACS_YEAR", "2024"))

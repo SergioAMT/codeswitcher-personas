@@ -5,3 +5,5 @@ __pycache__/
 data/raw/
 data/parquet/
 data/*.duckdb
+.DS_Store
+out/
