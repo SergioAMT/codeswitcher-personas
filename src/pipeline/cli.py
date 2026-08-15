@@ -12,11 +12,11 @@ from pathlib import Path
 
 from . import config
 from .personas import build_markdown
-from .sources import meta_ads, reddit
+from .sources import meta_ads, meta_export, reddit
 from .sources.census import CensusACS
 from .sources.census_pums import CensusPUMS
 from .store import load_duckdb, write_parquet
-from .weights import marginals_by_geo, spread_report, weighting_table
+from .weights import marginals_by_geo, rescale_age, spread_report, weighting_table
 
 
 def _latest_raw(source: str) -> Path:
@@ -115,6 +115,20 @@ def cmd_build(args: argparse.Namespace) -> int:
         print("PUMS: no hay crudo, se cae al supuesto de independencia.")
     except Exception as exc:
         print(f"PUMS no utilizable ({exc}); se cae al supuesto de independencia.")
+
+    if measured is not None and meta_export.available():
+        try:
+            dist, mmeta = meta_export.age_distribution(args.meta_metric)
+            arr, basis = measured
+            measured = (
+                rescale_age(arr, dist),
+                basis + f"; edad reescalada con entrega real de Meta "
+                f"({mmeta['metric']}, {mmeta['total']:,.0f} en {mmeta['period']})",
+            )
+            pretty = ", ".join(f"{k} {v*100:.1f}%" for k, v in dist.items())
+            print(f"Meta export: edad observada -> {pretty}")
+        except Exception as exc:
+            print(f"Export de Meta no utilizable ({exc}); se usa solo el censo.")
 
     seed = None
     if meta_ads.available():
@@ -255,6 +269,10 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build", help="construye la tabla y los prompts de persona")
     b.add_argument("--slots", type=int, default=config.FOCUS_GROUP_SLOTS)
     b.add_argument("--geo-id", default=None, help="geo_id especifico si bajaste varios")
+    b.add_argument(
+        "--meta-metric", default="Impressions", choices=["Impressions", "Link clicks"],
+        help="metrica del export de Meta para reescalar la edad. Impressions es "
+             "entrega; Link clicks amplifica el sesgo del algoritmo una vuelta mas")
     b.add_argument(
         "--dims",
         default="age,sex",

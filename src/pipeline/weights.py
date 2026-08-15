@@ -84,6 +84,39 @@ def marginals(df: pd.DataFrame, geo_id: str | None = None) -> dict[str, pd.Serie
     return out
 
 
+def rescale_age(joint: np.ndarray, target: pd.Series) -> np.ndarray:
+    """Ajusta SOLO el marginal de edad, conservando el resto de la estructura.
+
+    POR QUE ASI Y NO CON IPF SOBRE LAS TRES DIMENSIONES:
+    el IPF mantiene fijos los marginales que le des. Si le fijas el de tamano de
+    hogar mientras mueves la edad hacia los mayores, que viven en hogares
+    chicos, la masa de hogares grandes tiene que irse a alguna parte y termina
+    empujada hacia los jovenes. El resultado decia que los de 15-34 viven en
+    hogares de 4+, que es un artefacto del metodo y no un hallazgo.
+
+    Reescalar por tramo de edad evita eso: dentro de cada tramo se respeta
+    intacto el cruce sexo x hogar que midio PUMS, y solo cambia cuanto pesa el
+    tramo completo. Es la operacion correcta cuando la fuente nueva solo
+    observa una de las tres dimensiones.
+    """
+    if len(target) != joint.shape[0]:
+        raise ValueError("el objetivo de edad no calza con el conjunto")
+
+    out = joint.copy().astype(float)
+    for i in range(joint.shape[0]):
+        current = joint[i].sum()
+        if current > 0:
+            out[i] = joint[i] / current * float(target.iloc[i])
+        elif target.iloc[i] > 0:
+            raise ValueError(
+                f"el tramo de edad {i} no existe en el censo pero si en el objetivo"
+            )
+    total = out.sum()
+    if total <= 0:
+        raise ValueError("el conjunto reescalado suma cero")
+    return out / total
+
+
 def marginals_by_geo(df: pd.DataFrame) -> pd.DataFrame:
     """Marginales por geografia, para medir cuanto se parecen entre si.
 
