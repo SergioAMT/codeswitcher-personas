@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import config
 from .personas import build_markdown
-from .sources import meta_ads
+from .sources import meta_ads, reddit
 from .sources.census import CensusACS
 from .store import load_duckdb, write_parquet
 from .weights import marginals_by_geo, spread_report, weighting_table
@@ -130,6 +130,88 @@ def cmd_build(args: argparse.Namespace) -> int:
     return 0
 
 
+def _clip(text: str, n: int = 420) -> str:
+    t = " ".join(text.split())
+    return t if len(t) <= n else t[:n].rstrip() + "..."
+
+
+def cmd_corpus(args: argparse.Namespace) -> int:
+    """Corpus de lenguaje real para llenar la capa cualitativa de las personas."""
+    config.ensure_dirs()
+    src = reddit.RedditCorpus(limit=args.limit)
+
+    if args.reuse:
+        raw = _latest_raw(src.name)
+        print(f"reusando crudo: {raw}")
+    else:
+        if not reddit.available():
+            raise SystemExit(
+                "Faltan REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET.\n"
+                "Crea una app tipo 'script' (gratis) en https://www.reddit.com/prefs/apps\n"
+                "y guardalas en ~/.config/codeswitcher-personas/.env"
+            )
+        print(f"Reddit: r/{', r/'.join(src.subreddits)} ...")
+        raw = src.fetch()
+        print(f"  crudo -> {raw}")
+
+    df = src.normalize(raw)
+    if df.empty:
+        raise SystemExit("Reddit no devolvio nada")
+
+    assigned = df[df["age_bucket"].notna() & df["sex"].notna()]
+    print(
+        f"\n{len(df)} textos ({(df['kind']=='post').sum()} posts, "
+        f"{(df['kind']=='comment').sum()} comentarios)"
+    )
+    print(f"con edad declarada: {df['age_bucket'].notna().sum()}")
+    print(f"con sexo declarado: {df['sex'].notna().sum()}")
+    print(f"con ambos (asignables a segmento): {len(assigned)}")
+
+    out_csv = config.VAULT_OUT / "corpus-reddit.csv"
+    df.to_csv(out_csv, index=False)
+
+    lines = [
+        "# Corpus de lenguaje real — nicho auto insurance",
+        "",
+        f"Fuente: Reddit, r/{', r/'.join(src.subreddits)}. Extraido {df['as_of'].iloc[0]}.",
+        f"{len(df)} textos, {len(assigned)} asignables a un segmento.",
+        "",
+        "Las citas se asignan a un segmento **solo por autodeclaracion explicita**",
+        "(\"I'm 34\", \"28F\", \"my wife and I\"). Nunca por inferencia de estilo.",
+        "Lo que no trae senal queda sin asignar y sigue sirviendo como lenguaje del nicho.",
+        "",
+    ]
+
+    for (age, sex), g in assigned.groupby(["age_bucket", "sex"]):
+        lines += [f"## Segmento {sex} {age}  ({len(g)} citas)", ""]
+        for _, r in g.nlargest(min(8, len(g)), "score").iterrows():
+            lines += [
+                f"- \"{_clip(r['text'])}\"",
+                f"  — r/{r['subreddit']}, {int(r['score'])} puntos, "
+                f"hogar declarado: {r['hhsize_hint'] or 'n/d'}. [origen]({r['permalink']})",
+                "",
+            ]
+
+    unassigned = df[df["age_bucket"].isna() | df["sex"].isna()]
+    lines += [
+        f"## Sin asignar ({len(unassigned)} textos)",
+        "",
+        "Lenguaje general del nicho: dolores y objeciones sin demografia declarada.",
+        "",
+    ]
+    for _, r in unassigned.nlargest(min(25, len(unassigned)), "score").iterrows():
+        lines += [
+            f"- \"{_clip(r['text'], 300)}\"",
+            f"  — r/{r['subreddit']}, {int(r['score'])} puntos. [origen]({r['permalink']})",
+            "",
+        ]
+
+    out_md = config.VAULT_OUT / "citas-por-segmento.md"
+    out_md.write_text("\n".join(lines), encoding="utf-8")
+    print(f"\n-> {out_md}\n-> {out_csv}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="personas", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -148,6 +230,13 @@ def main(argv: list[str] | None = None) -> int:
         "reparto degenerado. Opciones: age, sex, hhsize",
     )
     b.set_defaults(func=cmd_build)
+
+    c = sub.add_parser("corpus", help="corpus de lenguaje real desde Reddit")
+    c.add_argument("--limit", type=int, default=40, help="posts por busqueda")
+    c.add_argument(
+        "--reuse", action="store_true", help="reprocesa el ultimo crudo sin volver a bajar"
+    )
+    c.set_defaults(func=cmd_corpus)
 
     args = p.parse_args(argv)
     return args.func(args)

@@ -63,6 +63,7 @@ cuanto tengas la key y queda reemplazado por data real.
 |---|---|---|---|
 | Census ACS 5-year (B25045, B08014, B08201) | funcionando | gratis | key gratuita |
 | FHWA DL-22 licencias por edad y sexo | funcionando | gratis | ninguna |
+| Reddit Data API | escrito, extraccion probada | gratis | app tipo "script" |
 | Meta Marketing API Insights | escrito, sin probar | gratis | acceso `ads_read` a la cuenta |
 | GA4 Data API | escrito, sin probar | gratis | Google Signals activo |
 
@@ -101,6 +102,38 @@ Con `age,sex` son 6 segmentos y el reparto sale 4/3/2/2/1/1, que si refleja la
 audiencia. El tamano de hogar se reporta como valor modal del segmento.
 
 El CLI avisa si eliges dimensiones que van a degenerar el reparto.
+
+## Corpus de Reddit (capa cualitativa)
+
+```bash
+personas corpus              # baja y procesa
+personas corpus --reuse      # reprocesa el ultimo crudo sin volver a bajar
+```
+
+Reddit **bloquea todo sin autenticar** (403 tanto en `.json` como en `oauth`).
+Necesitas una app tipo "script", gratis, en https://www.reddit.com/prefs/apps
+Se usa `grant_type=client_credentials`: token de solo lectura, sin tu contrasena.
+
+Produce `corpus-reddit.csv` y `citas-por-segmento.md` en el vault.
+
+**Como se asigna una cita a un segmento.** Solo por autodeclaracion explicita:
+`I'm 34`, `28F`, `my wife and I`, `I live alone`. Nunca por inferencia de estilo
+de escritura, que es adivinar con cara de dato. Lo que no trae senal queda sin
+asignar y sigue sirviendo como lenguaje general del nicho.
+
+Dos decisiones deliberadas en la extraccion:
+
+- El token edad+sexo exige ir **pegado** (`28F`, no `25 f`). Con espacio se colaba
+  cualquier cosa: "deductible is 25 f", "car has 50 m miles". Hay ademas un
+  lookbehind de `$` para no capturar montos como `$25M`.
+- **No** se infiere sexo desde "my wife" / "my husband". Eso es inferencia
+  disfrazada de dato y asume que la pareja es heterosexual. Esas frases solo
+  cuentan como senal de tamano de hogar.
+
+**Terminos de uso.** El tier gratuito de la Data API de Reddit cubre uso no
+comercial. Esto es investigacion para campanas pagas, o sea comercial, y eso
+requiere acuerdo con Reddit. Revisalo antes de escalar volumen o publicar el
+corpus. Para uso interno y exploratorio el volumen es minimo y va con rate limit.
 
 ## Lo que el generador se niega a hacer
 
