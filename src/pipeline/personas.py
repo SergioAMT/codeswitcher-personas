@@ -72,6 +72,8 @@ def build_markdown(
     geo_name: str,
     vintage: str,
     slots: int,
+    spread: pd.DataFrame | None = None,
+    geo_list: list[str] | None = None,
 ) -> str:
     active = table[table["slots"] > 0].copy()
     dropped = table[table["slots"] == 0]
@@ -114,6 +116,42 @@ def build_markdown(
     for dim, series in marginals.items():
         pretty = ", ".join(f"{k} {v*100:.1f}%" for k, v in series.items())
         lines.append(f"- **{dim}**: {pretty}")
+
+    if geo_list:
+        lines += [
+            "",
+            f"Agregado sobre {len(geo_list)} geografias, ponderado por poblacion: ",
+            ", ".join(sorted(geo_list)) + ".",
+        ]
+
+    if spread is not None and not spread.empty:
+        worst = spread.iloc[0]
+        lines += [
+            "",
+            "## Dispersion entre geografias",
+            "",
+            "Agregar varios estados en un solo set de personas solo vale si sus",
+            "distribuciones se parecen. Rango entre el estado mas bajo y el mas alto:",
+            "",
+            "| Dimension | Categoria | Min | Max | Rango |",
+            "|---|---|---|---|---|",
+        ]
+        for _, r in spread.iterrows():
+            lines.append(
+                f"| {r['dimension']} | {r['category']} "
+                f"| {r['min']*100:.1f}% ({r['min_geo']}) "
+                f"| {r['max']*100:.1f}% ({r['max_geo']}) "
+                f"| {r['rango_pp']:.1f} pp |"
+            )
+        lines += [
+            "",
+            f"Mayor dispersion: **{worst['dimension']}/{worst['category']}**, "
+            f"{worst['rango_pp']:.1f} puntos porcentuales entre "
+            f"{worst['min_geo']} y {worst['max_geo']}.",
+            "",
+            "Regla practica: bajo 10 pp el agregado es razonable; sobre 15 pp conviene",
+            "un set de personas aparte para los estados extremos.",
+        ]
 
     lines += ["", "## Prompts listos para pegar", ""]
     for _, r in active.iterrows():

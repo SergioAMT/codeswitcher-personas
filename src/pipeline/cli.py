@@ -15,19 +15,19 @@ from .personas import build_markdown
 from .sources import meta_ads
 from .sources.census import CensusACS
 from .store import load_duckdb, write_parquet
-from .weights import weighting_table
+from .weights import marginals_by_geo, spread_report, weighting_table
 
 
 def _latest_raw(source: str) -> Path:
     root = config.RAW_DIR / source
     if not root.exists():
         raise SystemExit(f"no hay crudo de '{source}'. Corre primero: personas fetch")
-    days = sorted((d for d in root.iterdir() if d.is_dir()), reverse=True)
-    for day in days:
-        files = sorted(day.glob("*.json"))
-        if files:
-            return files[0]
-    raise SystemExit(f"no hay archivos crudos en {root}")
+    # el mas reciente por mtime, no por orden alfabetico: en un mismo dia puede
+    # haber varias extracciones con geografias distintas
+    files = sorted(root.glob("*/*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if not files:
+        raise SystemExit(f"no hay archivos crudos en {root}")
+    return files[0]
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
@@ -63,8 +63,29 @@ def cmd_build(args: argparse.Namespace) -> int:
     raw = _latest_raw(src.name)
     df = src.normalize(raw)
 
-    geo_id = args.geo_id or df["geo_id"].iloc[0]
-    geo_name = df[df["geo_id"] == geo_id]["geo_name"].iloc[0]
+    geos = df[["geo_id", "geo_name"]].drop_duplicates().sort_values("geo_name")
+    spread = None
+    geo_list = None
+
+    if args.geo_id:
+        geo_id = args.geo_id
+        match = geos[geos["geo_id"] == geo_id]
+        if match.empty:
+            raise SystemExit(
+                f"geo_id '{geo_id}' no esta en el crudo. Disponibles: "
+                + ", ".join(f"{r.geo_id}={r.geo_name}" for r in geos.itertuples())
+            )
+        geo_name = match["geo_name"].iloc[0]
+    elif len(geos) > 1:
+        # sin --geo-id se agrega todo: sumar conteos y luego normalizar equivale
+        # a ponderar por poblacion, que es lo que queremos
+        geo_id = None
+        geo_list = geos["geo_name"].tolist()
+        geo_name = f"{len(geo_list)} estados de campana"
+        spread = spread_report(marginals_by_geo(df))
+    else:
+        geo_id = geos["geo_id"].iloc[0]
+        geo_name = geos["geo_name"].iloc[0]
 
     seed = None
     if meta_ads.available():
@@ -87,12 +108,19 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     # el vintage sale del crudo, no de la clase: la procedencia sigue al dato
     vintage = df["vintage"].iloc[0]
-    md = build_markdown(table, marg, geo_name, vintage, args.slots)
+    md = build_markdown(
+        table, marg, geo_name, vintage, args.slots, spread=spread, geo_list=geo_list
+    )
     config.VAULT_OUT.mkdir(parents=True, exist_ok=True)
     out_md = config.VAULT_OUT / "personas-ponderadas.md"
     out_csv = config.VAULT_OUT / "tabla-ponderacion.csv"
     out_md.write_text(md, encoding="utf-8")
     table.to_csv(out_csv, index=False)
+    if spread is not None:
+        spread.to_csv(config.VAULT_OUT / "dispersion-por-estado.csv", index=False)
+        marginals_by_geo(df).to_csv(
+            config.VAULT_OUT / "marginales-por-estado.csv", index=False
+        )
 
     print(f"\nSupuesto: {joint.assumption}")
     print(f"IPF: {joint.iterations} iteraciones, error max {joint.max_error:.2e}\n")

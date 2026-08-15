@@ -68,6 +68,53 @@ def marginals(df: pd.DataFrame, geo_id: str | None = None) -> dict[str, pd.Serie
     return out
 
 
+def marginals_by_geo(df: pd.DataFrame) -> pd.DataFrame:
+    """Marginales por geografia, para medir cuanto se parecen entre si.
+
+    Agregar varios estados en un solo set de personas solo es defendible si sus
+    distribuciones no divergen demasiado. Esto lo hace verificable en vez de
+    asumirlo: si un estado se sale del rango, se ve.
+    """
+    rows = []
+    for geo_id, g in df.groupby("geo_id"):
+        try:
+            m = marginals(g)
+        except ValueError:
+            continue  # geografia incompleta, se reporta por ausencia
+        for dim, series in m.items():
+            for cat, val in series.items():
+                rows.append(
+                    {
+                        "geo_id": geo_id,
+                        "geo_name": g["geo_name"].iloc[0],
+                        "dimension": dim,
+                        "category": cat,
+                        "share": float(val),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def spread_report(by_geo: pd.DataFrame) -> pd.DataFrame:
+    """Rango min-max por categoria y quien marca los extremos."""
+    out = []
+    for (dim, cat), g in by_geo.groupby(["dimension", "category"]):
+        lo = g.loc[g["share"].idxmin()]
+        hi = g.loc[g["share"].idxmax()]
+        out.append(
+            {
+                "dimension": dim,
+                "category": cat,
+                "min": lo["share"],
+                "min_geo": lo["geo_name"],
+                "max": hi["share"],
+                "max_geo": hi["geo_name"],
+                "rango_pp": (hi["share"] - lo["share"]) * 100,
+            }
+        )
+    return pd.DataFrame(out).sort_values("rango_pp", ascending=False).reset_index(drop=True)
+
+
 def ipf(
     targets: dict[str, pd.Series],
     seed: np.ndarray | None = None,
