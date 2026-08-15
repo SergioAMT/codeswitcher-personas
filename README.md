@@ -61,6 +61,7 @@ cuanto tengas la key y queda reemplazado por data real.
 
 | Fuente | Estado | Costo | Dependencia |
 |---|---|---|---|
+| Census PUMS (microdatos, cruce real) | funcionando | gratis | key gratuita |
 | Census ACS 5-year (B25045, B08014, B08201) | funcionando | gratis | key gratuita |
 | FHWA DL-22 licencias por edad y sexo | funcionando | gratis | ninguna |
 | Reddit Data API | escrito, extraccion probada | gratis | app tipo "script" |
@@ -83,16 +84,25 @@ trabajadores de 16+. No son comparables en crudo. Por eso cada marginal se
 convierte a proporcion antes de combinarse: estamos combinando *distribuciones*,
 no conteos.
 
-**2. Independencia (por ahora).** ACS publica marginales, no la distribucion
-conjunta. Con solo marginales y semilla uniforme, el IPF converge exactamente al
-producto exterior, o sea a independencia entre edad, sexo y tamano de hogar. Eso
-es falso en la realidad (los hogares grandes sesgan joven). El codigo lo declara
-en cada corrida en vez de esconderlo.
+**2. Independencia: RESUELTO con PUMS.** Las tablas agregadas publican
+marginales, no el conjunto. Con solo marginales habria que asumir independencia
+entre edad, sexo y tamano de hogar, cosa falsa.
 
-Se arregla solo cuando entre Meta: su breakdown `age,gender` da el cruce
-*observado*, que entra como semilla del IPF y lo rastrilla contra los marginales
-de Census. Ahi deja de ser independencia y pasa a ser estimacion real. **Esa es
-la razon principal para conseguir el acceso a la cuenta publicitaria.**
+PUMS lo resuelve de raiz: son microdatos, un registro por persona, asi que el
+cruce se tabula directamente. Medido sobre los 25 estados, el supuesto de
+independencia erraba hasta **3.2 pp** y cambiaba el hogar tipico de 2 de los 6
+segmentos: el hombre de 35-64 vive en hogar de 4+ y no de 2, y la mujer de 65+
+vive **sola** y no en pareja. Esa ultima es una persona distinta.
+
+De paso arregla el punto 1: en PUMS las tres dimensiones salen del mismo
+universo (jefes de hogar con vehiculo). Por eso el marginal de sexo cambia de
+52.9/47.1 a 49.6/50.4 — B08014 medía sexo de TRABAJADORES, que sesga masculino.
+
+Validacion cruzada: PUMS y las tablas agregadas dan 46.26M y 46.24M hogares
+(0.04% de diferencia) y coinciden en edad y hogar casi al decimal. Dos caminos
+de calculo independientes que concuerdan.
+
+Queda pendiente **quien reacciona a los anuncios**, que solo lo sabe Meta.
 
 ## Por que la segmentacion default es `age,sex` y no las tres
 

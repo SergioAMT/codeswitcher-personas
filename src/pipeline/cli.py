@@ -14,6 +14,7 @@ from . import config
 from .personas import build_markdown
 from .sources import meta_ads, reddit
 from .sources.census import CensusACS
+from .sources.census_pums import CensusPUMS
 from .store import load_duckdb, write_parquet
 from .weights import marginals_by_geo, spread_report, weighting_table
 
@@ -24,7 +25,7 @@ def _latest_raw(source: str) -> Path:
         raise SystemExit(f"no hay crudo de '{source}'. Corre primero: personas fetch")
     # el mas reciente por mtime, no por orden alfabetico: en un mismo dia puede
     # haber varias extracciones con geografias distintas
-    files = sorted(root.glob("*/*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    files = sorted(root.glob("*/*.json*"), key=lambda p: p.stat().st_mtime, reverse=True)
     if not files:
         raise SystemExit(f"no hay archivos crudos en {root}")
     return files[0]
@@ -40,6 +41,15 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     df = src.normalize(raw)
     path = write_parquet(df, src.name, df["as_of"].iloc[0])
     print(f"  normalizado -> {path}  ({len(df)} filas)")
+
+    if args.geo.startswith("state:") and "*" not in args.geo and not args.no_pums:
+        states = args.geo.split(":", 1)[1].split(",")
+        print(f"\nPUMS microdatos, {len(states)} estados (esto tarda unos minutos) ...")
+        pums = CensusPUMS()
+        praw = pums.fetch(states)
+        print(f"  crudo -> {praw}")
+    elif not args.no_pums:
+        print("\nPUMS: se omite (solo aplica a geografias por estado)")
 
     if meta_ads.available():
         m = meta_ads.MetaAdsInsights()
@@ -87,6 +97,25 @@ def cmd_build(args: argparse.Namespace) -> int:
         geo_id = geos["geo_id"].iloc[0]
         geo_name = geos["geo_name"].iloc[0]
 
+    measured = None
+    try:
+        pums = CensusPUMS()
+        arr, pmeta = pums.joint(_latest_raw(pums.name))
+        measured = (
+            arr,
+            f"cruce real de microdatos {pmeta['vintage']} "
+            f"({pmeta['records']:,} jefes de hogar con vehiculo, mismo universo "
+            "para las tres dimensiones)",
+        )
+        print(
+            f"PUMS: conjunto medido sobre {pmeta['records']:,} registros "
+            f"({pmeta['households']:,.0f} hogares). Sin supuesto de independencia."
+        )
+    except SystemExit:
+        print("PUMS: no hay crudo, se cae al supuesto de independencia.")
+    except Exception as exc:
+        print(f"PUMS no utilizable ({exc}); se cae al supuesto de independencia.")
+
     seed = None
     if meta_ads.available():
         try:
@@ -98,7 +127,7 @@ def cmd_build(args: argparse.Namespace) -> int:
 
     dims = tuple(d.strip() for d in args.dims.split(",") if d.strip())
     table, marg, joint = weighting_table(
-        df, args.slots, geo_id=geo_id, seed=seed, dims=dims
+        df, args.slots, geo_id=geo_id, seed=seed, dims=dims, measured_joint=measured
     )
     if len(table) > args.slots / 2:
         print(
@@ -218,6 +247,9 @@ def main(argv: list[str] | None = None) -> int:
 
     f = sub.add_parser("fetch", help="baja el crudo de las fuentes disponibles")
     f.add_argument("--geo", default="us:1", help="us:1 | state:12 | state:*")
+    f.add_argument(
+        "--no-pums", action="store_true",
+        help="omite los microdatos PUMS (el conjunto vuelve a asumir independencia)")
     f.set_defaults(func=cmd_fetch)
 
     b = sub.add_parser("build", help="construye la tabla y los prompts de persona")

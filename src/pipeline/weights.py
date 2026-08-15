@@ -32,15 +32,31 @@ DIM_AXIS = {"age": 0, "sex": 1, "hhsize": 2}
 @dataclass
 class Joint:
     array: np.ndarray            # shape (3, 2, 4), suma 1.0
-    seeded: bool                 # True si hubo semilla externa (Meta)
+    seeded: bool                 # True si el conjunto NO es puro supuesto
     iterations: int
     max_error: float
+    basis: str = ""              # de donde sale el conjunto
 
     @property
     def assumption(self) -> str:
+        if self.basis:
+            return self.basis
         if self.seeded:
             return "IPF rastrillado sobre semilla externa (edad x genero observado)"
         return "independencia entre edad, sexo y tamano de hogar (sin semilla)"
+
+
+def joint_from_array(arr: np.ndarray, basis: str) -> Joint:
+    """Conjunto medido directamente, sin inferencia. No hace falta IPF."""
+    shape = (len(AGE_ORDER), len(SEX_ORDER), len(HHSIZE_ORDER))
+    if arr.shape != shape:
+        raise ValueError(f"el conjunto debe tener forma {shape}, llego {arr.shape}")
+    total = arr.sum()
+    if total <= 0:
+        raise ValueError("el conjunto suma cero")
+    return Joint(
+        array=arr / total, seeded=True, iterations=0, max_error=0.0, basis=basis
+    )
 
 
 def marginals(df: pd.DataFrame, geo_id: str | None = None) -> dict[str, pd.Series]:
@@ -226,7 +242,14 @@ def weighting_table(
     geo_id: str | None = None,
     seed: np.ndarray | None = None,
     dims: tuple[str, ...] = ("age", "sex"),
+    measured_joint: tuple[np.ndarray, str] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, pd.Series], Joint]:
+    """Los marginales se calculan siempre, porque sirven de contexto en el
+    reporte aunque el conjunto venga medido de PUMS."""
     marg = marginals(df, geo_id=geo_id)
-    joint = ipf(marg, seed=seed)
+    if measured_joint is not None:
+        arr, basis = measured_joint
+        joint = joint_from_array(arr, basis)
+    else:
+        joint = ipf(marg, seed=seed)
     return allocate_slots(joint, slots, dims=dims), marg, joint
