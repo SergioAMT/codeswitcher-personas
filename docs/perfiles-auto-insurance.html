@@ -1,0 +1,2672 @@
+<title>Perfiles Auto Insurance</title>
+<style>
+  :root{
+    --ground:#F4F6F5;
+    --surface:#FFFFFF;
+    --sunk:#EAEEEC;
+    --ink:#16202A;
+    --ink-soft:#3C4A54;
+    --muted:#5F6E77;
+    --hair:#D7DEDB;
+    --hair-strong:#BCC7C3;
+    --measured:#1F6F5C;
+    --measured-bg:#E2EFEA;
+    --assumed:#9A6420;
+    --assumed-bg:#F5EBDC;
+    --missing:#8F3636;
+    --missing-bg:#F6E5E3;
+    --bar:#2C7F6B;
+    --bar-track:#DCE4E1;
+
+    --f-display:Georgia,"Iowan Old Style","Times New Roman",serif;
+    --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --f-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+
+    --measure:66ch;
+    --s1:.35rem; --s2:.7rem; --s3:1.1rem; --s4:1.7rem; --s5:2.6rem; --s6:4rem;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --ground:#0F1519;
+      --surface:#161E23;
+      --sunk:#1B252B;
+      --ink:#E4EAE8;
+      --ink-soft:#BAC6C3;
+      --muted:#8A9A9E;
+      --hair:#2A363C;
+      --hair-strong:#3A4950;
+      --measured:#67C0A5;
+      --measured-bg:#14302A;
+      --assumed:#D9A257;
+      --assumed-bg:#33270F;
+      --missing:#DE8A83;
+      --missing-bg:#331A19;
+      --bar:#3E9C83;
+      --bar-track:#26333A;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0F1519;
+    --surface:#161E23;
+    --sunk:#1B252B;
+    --ink:#E4EAE8;
+    --ink-soft:#BAC6C3;
+    --muted:#8A9A9E;
+    --hair:#2A363C;
+    --hair-strong:#3A4950;
+    --measured:#67C0A5;
+    --measured-bg:#14302A;
+    --assumed:#D9A257;
+    --assumed-bg:#33270F;
+    --missing:#DE8A83;
+    --missing-bg:#331A19;
+    --bar:#3E9C83;
+    --bar-track:#26333A;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:var(--f-body);
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--measure);margin:0 auto;padding:0 var(--s3)}
+  .wide{max-width:calc(var(--measure) + 12rem);margin:0 auto;padding:0 var(--s3)}
+
+  h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.22}
+  h1{font-size:clamp(2.1rem,5.2vw,3.1rem);letter-spacing:-.015em;font-weight:400}
+  h2{font-size:clamp(1.45rem,3vw,1.85rem);font-weight:400;letter-spacing:-.01em}
+  h3{font-size:1.08rem;font-weight:700;font-family:var(--f-body);letter-spacing:-.005em}
+  p{margin:0}
+  a{color:var(--measured)}
+
+  .eyebrow{
+    font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+  /* ---- header ---- */
+  header{
+    border-bottom:1px solid var(--hair-strong);
+    background:var(--surface);
+    padding:var(--s6) 0 var(--s5);
+  }
+  .stack{display:flex;flex-direction:column}
+  .g1{gap:var(--s1)} .g2{gap:var(--s2)} .g3{gap:var(--s3)}
+  .g4{gap:var(--s4)} .g5{gap:var(--s5)}
+
+  .lede{font-size:1.15rem;color:var(--ink-soft);max-width:56ch}
+
+  .stamp{
+    display:flex;flex-wrap:wrap;gap:var(--s3);
+    padding-top:var(--s3);margin-top:var(--s3);
+    border-top:1px solid var(--hair);
+    font-family:var(--f-mono);font-size:.76rem;color:var(--muted);
+  }
+  .stamp b{color:var(--ink);font-weight:400}
+
+  /* ---- provenance chips ---- */
+  .chip{
+    display:inline-flex;align-items:center;gap:.4em;
+    font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;
+    text-transform:uppercase;padding:.25em .6em;border-radius:2px;
+    white-space:nowrap;vertical-align:.12em;
+  }
+  .chip::before{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor}
+  .c-med{color:var(--measured);background:var(--measured-bg)}
+  .c-sup{color:var(--assumed);background:var(--assumed-bg)}
+  .c-fal{color:var(--missing);background:var(--missing-bg)}
+
+  .legend{display:flex;flex-direction:column;gap:var(--s2);
+    background:var(--sunk);border:1px solid var(--hair);padding:var(--s3);border-radius:3px}
+  .legend div{display:flex;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
+  .legend span.t{font-size:.92rem;color:var(--ink-soft)}
+
+  section{padding:var(--s6) 0;border-bottom:1px solid var(--hair)}
+  section:last-of-type{border-bottom:0}
+
+  /* ---- profiles ---- */
+  .prof{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--hair-strong)}
+  .prow{
+    display:grid;
+    grid-template-columns:minmax(8.5rem,1.1fr) minmax(0,2fr) auto;
+    gap:var(--s3);align-items:center;
+    padding:var(--s3) 0;border-bottom:1px solid var(--hair);
+  }
+  .pname{display:flex;flex-direction:column;gap:.1rem}
+  .pname .who{font-weight:600;font-size:.98rem}
+  .pname .code{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);letter-spacing:.06em}
+  .track{background:var(--bar-track);height:.62rem;border-radius:1px;overflow:hidden}
+  .fill{background:var(--bar);height:100%}
+  .pshare{font-family:var(--f-mono);font-size:.8rem;color:var(--ink-soft);margin-top:.3rem}
+  .slots{display:flex;align-items:center;gap:.55rem;justify-content:flex-end}
+  .dots{display:flex;gap:.2rem}
+  .dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--bar)}
+  .dot.off{background:var(--bar-track)}
+  .slotn{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);min-width:4.4rem;text-align:right}
+
+  .note{
+    border-left:2px solid var(--hair-strong);padding-left:var(--s3);
+    color:var(--ink-soft);font-size:.95rem;
+  }
+  .note.sup{border-left-color:var(--assumed)}
+  .note.fal{border-left-color:var(--missing)}
+  .note.med{border-left-color:var(--measured)}
+
+  /* ---- tables ---- */
+  .scroll{overflow-x:auto;border:1px solid var(--hair);border-radius:3px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{padding:.55rem var(--s2);text-align:left;border-bottom:1px solid var(--hair);white-space:nowrap}
+  th{
+    font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);font-weight:400;background:var(--sunk);position:sticky;top:0;
+  }
+  td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+  tbody tr:last-child td{border-bottom:0}
+  tr.flag td{background:var(--missing-bg)}
+
+  /* ---- states ---- */
+  .states{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.45rem var(--s3)}
+  .st{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;
+      padding-bottom:.3rem;border-bottom:1px solid var(--hair);font-size:.86rem}
+  .st .sbar{height:.3rem;background:var(--bar-track);border-radius:1px;margin-top:.22rem;overflow:hidden}
+  .st .sbar i{display:block;height:100%;background:var(--bar)}
+  .st .pct{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--s4)}
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:3px;padding:var(--s3);
+        display:flex;flex-direction:column;gap:var(--s2)}
+  .big{font-family:var(--f-mono);font-size:1.9rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  ul{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:var(--s2)}
+  li{padding-left:.15rem}
+
+  /* ---- voz literal ---- */
+  .voices{display:flex;flex-direction:column;gap:var(--s4)}
+  .voice{display:flex;flex-direction:column;gap:var(--s2)}
+  .voice q{
+    font-family:var(--f-display);font-size:1.12rem;line-height:1.45;
+    color:var(--ink);quotes:"\201C" "\201D";display:block;
+  }
+  .vattr{
+    display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:baseline;
+    font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em;
+  }
+  .vattr .emo{color:var(--ink-soft)}
+
+  /* ---- decir / no decir ---- */
+  .says{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:var(--s3)}
+  .say{border:1px solid var(--hair);border-radius:3px;background:var(--surface);
+       display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3)}
+  .say h3{font-size:.98rem}
+  .say ul{padding-left:0;list-style:none;gap:var(--s2)}
+  .say li{padding-left:1.15rem;position:relative;font-size:.93rem;line-height:1.5}
+  .say li::before{
+    position:absolute;left:0;top:.62em;width:.5rem;height:1px;content:"";
+  }
+  .say-no li::before{background:var(--missing)}
+  .say-si li::before{background:var(--measured)}
+  .say-no{border-top:2px solid var(--missing)}
+  .say-si{border-top:2px solid var(--measured)}
+  .say em{font-style:normal;font-family:var(--f-mono);font-size:.86em;color:var(--ink-soft)}
+
+  /* ---- personas listas para pegar ---- */
+  .persona{
+    border:1px solid var(--hair-strong);border-radius:3px;background:var(--surface);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .phead{
+    display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:baseline;
+    padding:var(--s3);background:var(--sunk);border-bottom:1px solid var(--hair);
+  }
+  .phead .pt{font-family:var(--f-display);font-size:1.25rem;line-height:1.2}
+  .phead .pmeta{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.05em}
+  .pbody{display:flex;flex-direction:column;gap:var(--s4);padding:var(--s4) var(--s3)}
+  .field{display:flex;flex-direction:column;gap:var(--s2)}
+  .flabel{
+    font-family:var(--f-mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--muted);display:flex;flex-wrap:wrap;gap:.6rem;align-items:baseline;
+  }
+  .flabel .wc{color:var(--measured);text-transform:none;letter-spacing:.04em}
+  .paste{
+    background:var(--sunk);border:1px solid var(--hair);border-radius:2px;
+    padding:var(--s3);font-size:.92rem;line-height:1.62;color:var(--ink);
+    display:flex;flex-direction:column;gap:var(--s2);
+  }
+  .paste .sub{
+    font-family:var(--f-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin-top:var(--s2);
+  }
+  .paste ul{padding-left:1.1rem;gap:.3rem}
+  .paste li{font-size:.9rem;line-height:1.55}
+  .backing{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--s3);
+    border-top:1px solid var(--hair);padding-top:var(--s3)}
+  .back{display:flex;flex-direction:column;gap:.35rem}
+  .back .bh{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase}
+  .back ul{padding-left:.95rem;gap:.25rem}
+  .back li{font-size:.85rem;line-height:1.45;color:var(--ink-soft)}
+  .b-med .bh{color:var(--measured)}
+  .b-cit .bh{color:var(--ink-soft)}
+  .b-inf .bh{color:var(--assumed)}
+
+  /* ---- conteo de emociones ---- */
+  .tally{display:flex;flex-direction:column;gap:.45rem}
+  .trow{display:grid;grid-template-columns:7.5rem 1fr 2rem;gap:var(--s2);align-items:center;font-size:.88rem}
+  .trow .tbar{height:.55rem;background:var(--bar-track);border-radius:1px;overflow:hidden}
+  .trow .tbar i{display:block;height:100%;background:var(--bar)}
+  .trow .tn{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:right;
+             font-variant-numeric:tabular-nums}
+
+  footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:.85rem}
+
+  @media (max-width:640px){
+    body{font-size:16px}
+    .prow{grid-template-columns:1fr;gap:var(--s2)}
+    .slots{justify-content:flex-start}
+    .trow{grid-template-columns:6rem 1fr 1.8rem}
+  }
+</style>
+
+<header>
+  <div class="wrap stack g3">
+    <div class="eyebrow">Focus Group &middot; Nicho Auto Insurance</div>
+    <h1>Quién está en el panel, y qué le duele</h1>
+    <p class="lede">
+      Los 13 asientos del focus group repartidos según quién tiene carro en los 25 estados
+      de campaña, corregidos con a quién le llega de verdad la publicidad. Y la pregunta
+      que quedaba abierta: qué necesita cada uno de esos seis perfiles, que es lo que
+      convierte un reparto en un panel que sirve.
+    </p>
+    <div class="stamp">
+      <span><b>Fuente</b> Census PUMS 2024 + Meta Ads</span>
+      <span><b>Capa cualitativa</b> Reddit + Trustpilot/BBB</span>
+      <span><b>Cobertura</b> 25 estados</span>
+      <span><b>Base</b> 2.339.146 hogares encuestados</span>
+      <span><b>Actualizado</b> 17 ago 2026</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Cómo leer este documento</div>
+      <h2>Cada afirmación dice de dónde sale</h2>
+    </div>
+    <p>
+      El problema con los perfiles anteriores no fue la falta de datos, fue que no se
+      distinguía lo medido de lo inventado. Todo aquí lleva una marca de procedencia,
+      y las tres categorías significan cosas muy distintas.
+    </p>
+    <div class="legend">
+      <div>
+        <span class="chip c-med">Medido</span>
+        <span class="t">Sale de una tabla oficial. Se puede auditar y citar.</span>
+      </div>
+      <div>
+        <span class="chip c-sup">Supuesto</span>
+        <span class="t">Es una inferencia razonable, no un dato. Puede estar mal.</span>
+      </div>
+      <div>
+        <span class="chip c-fal">Falta</span>
+        <span class="t">Hueco deliberado. Se llena con material real, no con imaginación.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Procedencia</div>
+      <h2>De dónde sale la información</h2>
+    </div>
+    <p>
+      Todo viene del <strong>American Community Survey</strong> de la Oficina del Censo
+      de Estados Unidos, en su versión de 5 años más reciente. Mide algo muy específico:
+      no la población general, sino los hogares <em>que tienen vehículo disponible</em>,
+      que son los que pueden necesitar seguro de auto.
+    </p>
+    <p>
+      El reparto se calcula sobre <strong>PUMS</strong>, los microdatos del Censo: un
+      registro por persona encuestada, con todos sus atributos juntos. Eso permite contar
+      directamente cuántos hogares son, por ejemplo, de una mujer de más de 65 que vive
+      sola. Son <span class="num">2.339.146</span> jefes de hogar con vehículo en los 25
+      estados, que representan <span class="num">46,3 millones</span> de hogares.
+    </p>
+    <p>
+      En paralelo se descargan tres tablas ya agregadas del mismo censo, que sirven de
+      control cruzado:
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Tabla</th><th>Qué mide</th><th>Aporta</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">B25045</td><td>Vehículos disponibles por edad del jefe de hogar</td><td>Edad</td></tr>
+          <tr><td class="num">B08014</td><td>Vehículos disponibles por sexo del trabajador</td><td>Sexo</td></tr>
+          <tr><td class="num">B08201</td><td>Vehículos disponibles por tamaño del hogar</td><td>Hogar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><span class="chip c-med">Medido</span> Todo es público, gratuito y se descarga por
+    API. Cualquiera puede reproducir estos números.</p>
+    <div class="card">
+      <div class="eyebrow">Control cruzado</div>
+      <p style="font-size:.94rem;color:var(--ink-soft)">
+        Los dos caminos de cálculo, microdatos y tablas agregadas, se hicieron por
+        separado y concuerdan: <span class="num">46,26</span> contra
+        <span class="num">46,24</span> millones de hogares, una diferencia de
+        <span class="num">0,04%</span>. Las distribuciones de edad y de tamaño de hogar
+        coinciden casi al decimal. Cuando dos rutas independientes dan lo mismo, hay
+        buena razón para confiar en el número.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Vigencia</div>
+      <h2>¿Está actualizada?</h2>
+    </div>
+    <p>
+      Sí, es la edición más reciente publicada. Pero conviene entender qué significa
+      exactamente, porque no es una foto de hoy.
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <div class="eyebrow">Edición</div>
+        <div class="big">2024</div>
+        <p style="font-size:.92rem;color:var(--ink-soft)">
+          La más reciente disponible. Verificamos contra el catálogo del Censo que no
+          hubiera una posterior.
+        </p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Período que promedia</div>
+        <div class="big">2020&ndash;2024</div>
+        <p style="font-size:.92rem;color:var(--ink-soft)">
+          Es una estimación de 5 años: promedia el quinquenio en vez de medir un solo año.
+        </p>
+      </div>
+    </div>
+    <p class="note">
+      Que promedie cinco años tiene una ventaja y una desventaja. La ventaja es que es
+      mucho más estable y confiable a nivel de estado, porque la muestra es enorme. La
+      desventaja es que reacciona lento a cambios bruscos. Para demografía de tenencia de
+      vehículos, que se mueve despacio, la ventaja pesa mucho más.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">Cobertura</div>
+      <h2>Los 25 estados de campaña</h2>
+      <p style="max-width:56ch">
+        El reparto está ponderado por población, así que los estados grandes pesan más.
+        Pennsylvania, Ohio e Illinois solos son casi un tercio de la audiencia.
+      </p>
+    </div>
+    <div class="states">
+      <div class="st"><div>Pennsylvania<div class="sbar"><i style="width:100%"></i></div></div><span class="pct">10,2%</span></div>
+      <div class="st"><div>Ohio<div class="sbar"><i style="width:95%"></i></div></div><span class="pct">9,7%</span></div>
+      <div class="st"><div>Illinois<div class="sbar"><i style="width:95%"></i></div></div><span class="pct">9,7%</span></div>
+      <div class="st"><div>Washington<div class="sbar"><i style="width:61%"></i></div></div><span class="pct">6,2%</span></div>
+      <div class="st"><div>Arizona<div class="sbar"><i style="width:57%"></i></div></div><span class="pct">5,8%</span></div>
+      <div class="st"><div>Tennessee<div class="sbar"><i style="width:57%"></i></div></div><span class="pct">5,8%</span></div>
+      <div class="st"><div>Indiana<div class="sbar"><i style="width:54%"></i></div></div><span class="pct">5,5%</span></div>
+      <div class="st"><div>Missouri<div class="sbar"><i style="width:50%"></i></div></div><span class="pct">5,1%</span></div>
+      <div class="st"><div>Wisconsin<div class="sbar"><i style="width:49%"></i></div></div><span class="pct">5,0%</span></div>
+      <div class="st"><div>Colorado<div class="sbar"><i style="width:48%"></i></div></div><span class="pct">4,9%</span></div>
+      <div class="st"><div>South Carolina<div class="sbar"><i style="width:42%"></i></div></div><span class="pct">4,3%</span></div>
+      <div class="st"><div>Alabama<div class="sbar"><i style="width:40%"></i></div></div><span class="pct">4,1%</span></div>
+      <div class="st"><div>Kentucky<div class="sbar"><i style="width:36%"></i></div></div><span class="pct">3,7%</span></div>
+      <div class="st"><div>Oregon<div class="sbar"><i style="width:34%"></i></div></div><span class="pct">3,5%</span></div>
+      <div class="st"><div>Iowa<div class="sbar"><i style="width:26%"></i></div></div><span class="pct">2,7%</span></div>
+      <div class="st"><div>Arkansas<div class="sbar"><i style="width:25%"></i></div></div><span class="pct">2,5%</span></div>
+      <div class="st"><div>Kansas<div class="sbar"><i style="width:24%"></i></div></div><span class="pct">2,4%</span></div>
+      <div class="st"><div>Utah<div class="sbar"><i style="width:23%"></i></div></div><span class="pct">2,3%</span></div>
+      <div class="st"><div>Nebraska<div class="sbar"><i style="width:16%"></i></div></div><span class="pct">1,6%</span></div>
+      <div class="st"><div>Idaho<div class="sbar"><i style="width:15%"></i></div></div><span class="pct">1,5%</span></div>
+      <div class="st"><div>Maine<div class="sbar"><i style="width:12%"></i></div></div><span class="pct">1,2%</span></div>
+      <div class="st"><div>Rhode Island<div class="sbar"><i style="width:9%"></i></div></div><span class="pct">0,9%</span></div>
+      <div class="st"><div>Vermont<div class="sbar"><i style="width:6%"></i></div></div><span class="pct">0,6%</span></div>
+      <div class="st"><div>Wyoming<div class="sbar"><i style="width:5%"></i></div></div><span class="pct">0,5%</span></div>
+      <div class="st"><div>District of Columbia<div class="sbar"><i style="width:4%"></i></div></div><span class="pct">0,4%</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">El reparto</div>
+      <h2>Los 6 perfiles y sus 13 asientos</h2>
+      <p style="max-width:58ch">
+        Un perfil no es una persona: es una porción de la audiencia. El número de asientos
+        dice cuántos de los 13 lugares del focus group debería ocupar esa porción para que
+        el panel se parezca al mercado real.
+      </p>
+    </div>
+
+    <div class="wrap" style="padding:0">
+      <div class="prof">
+        <div class="prow">
+          <div class="pname"><span class="who">Hombre 65+</span><span class="code">M65+ &middot; hogar de 2</span></div>
+          <div><div class="track"><div class="fill" style="width:100%"></div></div><div class="pshare">24,4% de la audiencia</div></div>
+          <div class="slots"><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><span class="slotn">3 asientos</span></div>
+        </div>
+        <div class="prow">
+          <div class="pname"><span class="who">Mujer 65+</span><span class="code">F65+ &middot; vive sola</span></div>
+          <div><div class="track"><div class="fill" style="width:100%"></div></div><div class="pshare">24,3% de la audiencia</div></div>
+          <div class="slots"><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><span class="slotn">3 asientos</span></div>
+        </div>
+        <div class="prow">
+          <div class="pname"><span class="who">Mujer 35&ndash;64</span><span class="code">F35-64 &middot; hogar de 2</span></div>
+          <div><div class="track"><div class="fill" style="width:88%"></div></div><div class="pshare">21,5% de la audiencia</div></div>
+          <div class="slots"><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><span class="slotn">3 asientos</span></div>
+        </div>
+        <div class="prow">
+          <div class="pname"><span class="who">Hombre 35&ndash;64</span><span class="code">M35-64 &middot; hogar de 4+</span></div>
+          <div><div class="track"><div class="fill" style="width:87%"></div></div><div class="pshare">21,3% de la audiencia</div></div>
+          <div class="slots"><div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><span class="slotn">3 asientos</span></div>
+        </div>
+        <div class="prow">
+          <div class="pname"><span class="who">Mujer 20&ndash;34</span><span class="code">F15-34 &middot; hogar de 2</span></div>
+          <div><div class="track"><div class="fill" style="width:18%"></div></div><div class="pshare">4,4% de la audiencia</div></div>
+          <div class="slots"><div class="dots"><i class="dot"></i></div><span class="slotn">1 asiento</span></div>
+        </div>
+        <div class="prow" style="opacity:.62">
+          <div class="pname"><span class="who">Hombre 20&ndash;34</span><span class="code">M15-34 &middot; sin asiento</span></div>
+          <div><div class="track"><div class="fill" style="width:17%"></div></div><div class="pshare">4,1% de la audiencia &middot; cuota 0,54</div></div>
+          <div class="slots"><span class="slotn">0 asientos</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap stack g3" style="padding:0">
+      <h3>Qué significa cada uno en la práctica</h3>
+      <ul>
+        <li>
+          <strong>Los mayores de 65 se llevan 6 de los 13 asientos.</strong> Es el cambio
+          más grande respecto a lo que teníamos. Por población les tocaban 4, pero reciben
+          casi la mitad de los anuncios y responden mejor que ningún otro tramo. El
+          reporte de LexisNexis apunta a lo mismo: los conductores de 66 o más son los que
+          más cotizan seguro, trece años seguidos por encima de los jóvenes.
+        </li>
+        <li>
+          <strong>La mujer mayor de 65 vive sola.</strong> No es una suposición, es lo que
+          muestran los microdatos para ese segmento. Cambia por completo el personaje
+          frente a asumir que vive en pareja: decide sola, con ingreso fijo y sin nadie
+          con quien consultar la renovación.
+        </li>
+        <li>
+          <strong>El hombre de 35 a 64 vive en hogar de cuatro o más.</strong> Es el perfil
+          con varios autos y probablemente hijos en la póliza, que es una conversación
+          distinta a la de una póliza individual.
+        </li>
+        <li>
+          <strong>El panel queda con 7 mujeres y 6 hombres.</strong> Casi partido por la
+          mitad. La idea de que la audiencia fuera mayoritariamente femenina no se sostiene
+          ni con el Censo ni con los datos de la campaña, donde la diferencia entre
+          hombres y mujeres no es estadísticamente distinguible.
+        </li>
+        <li>
+          <strong>El hombre de 20 a 34 se queda sin asiento</strong>, y por poco: su cuota
+          fue 0,54 contra 0,57 de la mujer de su edad. Es redondeo, no ausencia. Si
+          interesa cubrir a los hombres jóvenes, se le puede quitar un asiento a uno de
+          los bloques de tres.
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Correccion</div>
+      <h2>A quién le está llegando de verdad</h2>
+    </div>
+    <p>
+      El Censo dice quién tiene carro. No dice quién ve los anuncios. Con el reporte de
+      Ads Manager del 1 al 14 de agosto se puede comparar, y la diferencia es grande.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Tramo</th><th style="text-align:right">En la población</th><th style="text-align:right">Recibe los anuncios</th><th style="text-align:right">CTR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>20 a 34</td><td class="n">19,8%</td><td class="n">8,5%</td><td class="n">2,6%</td></tr>
+          <tr><td>35 a 64</td><td class="n">53,1%</td><td class="n">42,8%</td><td class="n">2,2%</td></tr>
+          <tr class="flag"><td>65 y más</td><td class="n">27,1%</td><td class="n">48,7%</td><td class="n">3,4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Los mayores de 65 reciben casi el doble de anuncios de lo que les tocaría por
+      población, y además son los que mejor responden, con el CTR más alto de todos los
+      tramos. Por eso pasan de 4 asientos a 6 en el panel.
+    </p>
+    <p class="note sup">
+      <strong>Con cuánta confianza.</strong> Son 10.410 impresiones y 289 clics en dos
+      semanas, poco volumen. Además hay algo de circularidad: Meta entrega más a quien
+      responde, lo que genera más respuesta y refuerza la entrega. Por eso el ajuste se
+      hizo con las impresiones y no con los clics, que amplifican ese sesgo una vuelta
+      más. Con clics, los mayores de 65 se habrían llevado 8 de los 13 asientos. Conviene
+      recalcularlo cuando haya más volumen.
+    </p>
+    <div class="card">
+      <div class="eyebrow">Hallazgo aparte, para el equipo de ads</div>
+      <p style="font-size:.94rem;color:var(--ink-soft)">
+        El tramo de <strong>25 a 34</strong> tiene un CTR de <span class="num">3,21%</span>,
+        casi igual al de los mayores, pero recibió solo el <span class="num">1,7%</span>
+        del presupuesto. Responde bien y casi no le está llegando. En contraste, 35 a 44
+        y 45 a 54 tienen los peores CTR del reporte. No es que los jóvenes respondan mal,
+        es que la franja media responde mal y a 25-34 no se le está llegando.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">El hueco</div>
+      <h2>Sabemos quiénes son, no qué necesitan</h2>
+    </div>
+    <p>
+      Los seis perfiles están bien medidos en una sola cosa: <strong>quién</strong> es cada
+      uno. Edad, sexo, con cuánta gente vive. Eso alcanzó para repartir los 13 asientos de
+      forma defendible, que era el problema original. Pero un panel no sirve para repartir
+      asientos, sirve para que alguien reaccione a un anuncio. Y para reaccionar hace falta
+      saber qué le duele, que es exactamente lo que los perfiles no dicen.
+    </p>
+    <p>
+      La demografía no genera necesidades de seguro. Las genera la <strong>situación</strong>.
+      Dos mujeres de 67 años no tienen nada en común si una maneja veinte mil kilómetros al
+      año para trabajar y la otra saca el carro para el mercado. El perfil actual las mete
+      en la misma casilla.
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <div class="eyebrow">Capa 1 &middot; Quién es</div>
+        <p style="font-size:.94rem;color:var(--ink-soft)">
+          Edad, sexo, tamaño de hogar. <span class="chip c-med">Medido</span> Resuelto con
+          los microdatos del Censo.
+        </p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Capa 2 &middot; En qué situación</div>
+        <p style="font-size:.94rem;color:var(--ink-soft)">
+          Cuántos carros, cuánto maneja, qué ingreso, si hay un hijo en la póliza.
+          <span class="chip c-sup">Parcial</span> Sale de la misma fuente y casi no lo
+          estamos usando.
+        </p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Capa 3 &middot; Qué le duele</div>
+        <p style="font-size:.94rem;color:var(--ink-soft)">
+          Miedos, objeciones, lenguaje. <span class="chip c-fal">Falta</span> Solo sale de
+          material textual de gente real.
+        </p>
+      </div>
+    </div>
+    <p class="note">
+      El documento anterior saltaba de la capa 1 a la capa 3 y por eso se quedaba trancado:
+      no hay forma honesta de adivinar qué le duele a alguien sabiendo solo su edad y su
+      sexo. La capa 2 es el puente, y resulta que está medida y sin usar.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">Capa 2</div>
+      <h2>En qué situación está cada perfil</h2>
+      <p style="max-width:58ch">
+        Ampliamos la descarga del Censo de cinco variables a once. Con eso la capa de
+        situación dejó de estar a medias: ingreso, kilometraje, hijos en casa y vivienda
+        ahora son datos, no supuestos.
+      </p>
+    </div>
+    <div class="wrap" style="padding:0">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Perfil</th>
+              <th style="text-align:right">Autos</th>
+              <th style="text-align:right">Ingreso del hogar</th>
+              <th style="text-align:right">Sin viaje al trabajo</th>
+              <th style="text-align:right">Hijos 6&ndash;17</th>
+              <th style="text-align:right">Fuera del mercado laboral</th>
+              <th style="text-align:right">Alquila</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="flag">
+              <td>Mujer 65+ sola</td><td class="n">1,16</td><td class="n">33.642</td>
+              <td class="n">85,7%</td><td class="n">0,0%</td><td class="n">81,9%</td><td class="n">21,6%</td>
+            </tr>
+            <tr class="flag">
+              <td>Hombre 35&ndash;64, hogar 4+</td><td class="n">2,73</td><td class="n">137.638</td>
+              <td class="n">24,4%</td><td class="n">79,7%</td><td class="n">6,6%</td><td class="n">15,6%</td>
+            </tr>
+            <tr>
+              <td>Hombre 65+, hogar de 2</td><td class="n">2,09</td><td class="n">80.814</td>
+              <td class="n">82,2%</td><td class="n">0,3%</td><td class="n">77,0%</td><td class="n">6,7%</td>
+            </tr>
+            <tr>
+              <td>Mujer 35&ndash;64, hogar de 2</td><td class="n">2,07</td><td class="n">92.384</td>
+              <td class="n">41,0%</td><td class="n">11,1%</td><td class="n">23,2%</td><td class="n">22,1%</td>
+            </tr>
+            <tr>
+              <td>Mujer 20&ndash;34, hogar de 2</td><td class="n">1,80</td><td class="n">79.431</td>
+              <td class="n">27,1%</td><td class="n">7,4%</td><td class="n">7,2%</td><td class="n">63,0%</td>
+            </tr>
+            <tr>
+              <td>Hombre 20&ndash;34 <span style="color:var(--muted)">(suplente)</span></td>
+              <td class="n">1,94</td><td class="n">92.873</td>
+              <td class="n">23,4%</td><td class="n">1,8%</td><td class="n">4,9%</td><td class="n">57,1%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wrap stack g3" style="padding:0">
+      <p>
+        <span class="chip c-med">Medido</span> Once variables de los mismos microdatos con los
+        que se repartieron los asientos. Ingreso en dólares constantes, ponderado por hogar.
+      </p>
+      <p class="note med">
+        <strong>Las dos filas marcadas son los extremos del panel y el ingreso lo confirma.</strong>
+        La mujer mayor que vive sola tiene una mediana de <span class="num">33.642</span>
+        dólares al año, un solo carro y no viaja al trabajo en el <span class="num">86%</span>
+        de los casos. El hombre de 35 a 64 con familia está en <span class="num">137.638</span>,
+        cuatro veces más, con 2,73 carros y una hipoteca. Son la misma categoría de producto y
+        dos realidades económicas sin nada en común. Escribirles el mismo anuncio es el error
+        que este documento existe para evitar.
+      </p>
+      <p class="note med">
+        <strong>El supuesto más grande del documento quedó confirmado.</strong> La versión
+        anterior decía que el hombre de 35 a 64 <em>probablemente</em> tenía un hijo a punto de
+        entrar en la póliza, y lo marcaba como inferencia. Ya está medido:
+        <span class="num">79,7%</span> de esos hogares tiene hijos de 6 a 17 años. Cuatro de
+        cada cinco. Deja de ser hipótesis y pasa a ser el eje del perfil.
+      </p>
+      <p class="note sup">
+        <strong>Dos cosas que hay que leer con cuidado.</strong> La variable de hijos mide el
+        tramo de 6 a 17, no de 16 a 17, así que como proxy de conductor adolescente
+        sobreestima: dice que hay un menor en casa, no que ya maneja. Y el kilometraje se
+        aproxima con el viaje al trabajo, que capta al jubilado que no maneja para trabajar
+        pero no distingue al que igual hace muchos kilómetros por otras razones.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Capa 3</div>
+      <h2>La voz que faltaba, y hasta dónde llega</h2>
+    </div>
+    <p>
+      La versión anterior de este documento dejaba la parte humana en blanco a propósito y
+      pedía citas reales para llenarla. Llegó el primer material: la investigación de
+      Sofía, con citas textuales de Reddit y reviews de Trustpilot y BBB de dos
+      competidores directos.
+    </p>
+    <p>
+      Conviene decir de una vez qué tamaño tiene. El tracker cubre cuatro nichos, y solo
+      una parte es seguro de auto:
+    </p>
+    <div class="grid2">
+      <div class="card">
+        <div class="eyebrow">Material de auto insurance</div>
+        <div class="big">36</div>
+        <p style="font-size:.92rem;color:var(--ink-soft)">
+          19 citas de Reddit y 17 reviews de Trustpilot y BBB sobre thegeneral.com y
+          dairylandinsurance.com. El resto del tracker es deuda, ayudas y alquiler.
+        </p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Asignables a un perfil</div>
+        <div class="big">2</div>
+        <p style="font-size:.92rem;color:var(--ink-soft)">
+          Solo dos citas declaran quién las escribe. Las demás sirven como lenguaje del
+          nicho, no como voz de un segmento.
+        </p>
+      </div>
+    </div>
+    <p class="note fal">
+      <strong>Por qué solo dos.</strong> Una cita se asigna a un perfil únicamente cuando
+      la persona declara su edad, su sexo o con quién vive. Deducirlo del estilo de
+      escritura es adivinar con cara de dato, que es justo el error que dio origen a este
+      documento. De las 19 citas de auto, una dice <em>"I am 21"</em> y otra dice
+      <em>"my wife and I"</em>. Nada más. Así que esto llena el lenguaje general del
+      nicho y deja el reparto por perfil todavía abierto.
+    </p>
+
+    <div class="stack g3">
+      <h3>Lo que se repite es miedo, no interés</h3>
+      <p style="font-size:.95rem;color:var(--ink-soft)">
+        Las diez citas codificadas de auto insurance, por la emoción dominante:
+      </p>
+      <div class="tally">
+        <div class="trow"><span>Miedo</span><div class="tbar"><i style="width:100%"></i></div><span class="tn">6</span></div>
+        <div class="trow"><span>Frustración</span><div class="tbar"><i style="width:17%"></i></div><span class="tn">1</span></div>
+        <div class="trow"><span>Agobio</span><div class="tbar"><i style="width:17%"></i></div><span class="tn">1</span></div>
+        <div class="trow"><span>Desconfianza</span><div class="tbar"><i style="width:17%"></i></div><span class="tn">1</span></div>
+        <div class="trow"><span>Urgencia</span><div class="tbar"><i style="width:17%"></i></div><span class="tn">1</span></div>
+      </div>
+      <p class="note">
+        Seis de cada diez son miedo, y casi siempre miedo al precio: a que el seguro salga
+        más que la cuota del carro, a estar pagando el doble sin saberlo, a firmar algo
+        mal hecho. Nadie está comparando coberturas con calma. Eso cambia el tono de un
+        guión más que cualquier dato demográfico.
+      </p>
+    </div>
+
+    <div class="stack g3">
+      <h3>Cómo suena de verdad</h3>
+      <div class="voices">
+        <div class="voice">
+          <q>Insurance will cost you more than your monthly car payments. Maybe you should
+          wait until your record clears up before you buy a car.</q>
+          <div class="vattr"><span>r/personalfinance</span><span class="emo">miedo &middot; shock de precio</span></div>
+        </div>
+        <div class="voice">
+          <q>Why is your insurance so high? That's double what my wife and I pay together
+          for full coverage.</q>
+          <div class="vattr"><span>r/Insurance</span><span class="emo">frustración &middot; sabe que paga de más</span><span>hogar de 2</span></div>
+        </div>
+        <div class="voice">
+          <q>I just need something legal, I don't care about coverage &mdash; just the
+          minimum.</q>
+          <div class="vattr"><span>r/Insurance</span><span class="emo">miedo &middot; mentalidad de mínimo</span></div>
+        </div>
+        <div class="voice">
+          <q>I can pay every one of bills on time and have no claims for ten years. I get
+          my DTI ratio out of wack and my rates go up because my score went down. Not too
+          fair in my opinion.</q>
+          <div class="vattr"><span>r/Insurance</span><span class="emo">el crédito como factor de tarifa</span></div>
+        </div>
+        <div class="voice">
+          <q>I have no moving violations, flat out own my car, am a senior citizen and the
+          price is always steep &mdash; never what the ads that have been luring me in.
+          I've had to change insurance companies multiple times because of this.</q>
+          <div class="vattr"><span>Trustpilot &middot; thegeneral.com</span><span class="emo">1 estrella</span><span>se declara mayor</span></div>
+        </div>
+      </div>
+      <p class="note med">
+        La última importa más que las otras. Es la única voz del material que se declara
+        mayor, y los mayores de 65 tienen 6 de los 13 asientos del panel. Dice que el
+        precio del anuncio nunca es el precio real y que por eso ha cambiado de compañía
+        varias veces. El segmento más grande del panel llega quemado.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">La propuesta</div>
+      <h2>Emparejar por situación, no por identidad</h2>
+      <p style="max-width:58ch">
+        El callejón sin salida es intentar adivinar quién escribió cada cita. La salida es
+        dar la vuelta a la pregunta: en vez de <em>¿quién dijo esto?</em>, preguntar
+        <em>¿qué tiene que ser cierto de la vida de alguien para que esta frase le duela?</em>
+        Eso se llama la precondición del dolor, y se mide en la capa 2.
+      </p>
+    </div>
+    <div class="wrap" style="padding:0">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>El dolor, textual</th><th>Precondición</th><th>Perfil que la cumple</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sale más que la cuota del carro</td>
+              <td>Tener un carro financiado</td>
+              <td>20 a 34: alquila el 63%, sin patrimonio</td>
+              <td>Parcial</td>
+            </tr>
+            <tr class="flag">
+              <td>Meter a mi hijo en la póliza</td>
+              <td>Menor en edad de manejar en casa</td>
+              <td>Hombre 35&ndash;64: <span class="num">79,7%</span> tiene hijos 6&ndash;17</td>
+              <td>Medido</td>
+            </tr>
+            <tr class="flag">
+              <td>Manejo poquísimo y pago igual</td>
+              <td>Sin viaje al trabajo</td>
+              <td>65+: <span class="num">82%</span> y <span class="num">86%</span> sin viaje</td>
+              <td>Medido</td>
+            </tr>
+            <tr class="flag">
+              <td>Solo quiero lo mínimo legal</td>
+              <td>Presión de presupuesto</td>
+              <td>Mujer 65+ que alquila: <span class="num">26.600</span> al año</td>
+              <td>Medido</td>
+            </tr>
+            <tr>
+              <td>El crédito me subió la tarifa</td>
+              <td>Score bajo, ingreso ajustado</td>
+              <td>Mujer 65+ alquila y jóvenes que alquilan</td>
+              <td>Proxy por ingreso</td>
+            </tr>
+            <tr>
+              <td>El precio del anuncio nunca es el real</td>
+              <td>Haber cotizado varias veces</td>
+              <td>65+, y está dicho por uno de ellos</td>
+              <td>Confirmado</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wrap stack g3" style="padding:0">
+      <p>
+        Los dos extremos de cada fila quedan medidos y el enlace queda escrito. Sigue siendo
+        un supuesto, pero de otra clase: se puede discutir, se puede auditar y se puede
+        refutar con un número. Adivinar la edad de alguien por cómo escribe no admite nada de
+        eso, y es lo que hundió los perfiles anteriores.
+      </p>
+      <p class="note med">
+        <strong>Una fila ya se puede cerrar hoy.</strong> El hogar del hombre de 35 a 64
+        promedia 4,7 personas, tiene tres o más carros en la mitad de los casos y casi nunca
+        tiene más carros que gente. Un hogar así comparte vehículos entre varios conductores.
+        Es el único de los seis perfiles donde la conversación no es el precio de una póliza
+        sino la composición de varias, y eso cambia el anuncio entero.
+      </p>
+      <p class="note sup">
+        <strong>Un supuesto que conviene no dar por bueno.</strong> Es tentador asumir que el
+        segmento mayor lleva años sin comparar precios. Los datos dicen lo contrario: el
+        reporte de LexisNexis los pone como los que más cotizan, trece años seguidos, y la
+        única voz de este material que se declara mayor dice que ha cambiado de compañía
+        varias veces. El perfil de 65+ no es alguien pasivo a quien hay que despertar, es
+        alguien que ya se cansó de buscar.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Para el panel</div>
+      <h2>Cómo cambia el guión de cada asiento</h2>
+    </div>
+    <p>
+      La consecuencia práctica es que el prompt de cada panelista deja de describir una
+      identidad y pasa a describir una situación. Un panelista al que le dicen su edad y su
+      sexo solo puede responder con estereotipos, que es de donde salían las respuestas que
+      no se podían calibrar.
+    </p>
+    <div class="says">
+      <div class="say say-no">
+        <h3>Como está hoy</h3>
+        <p style="font-size:.93rem;color:var(--ink-soft)">
+          Eres una mujer de 67 años que vive sola en Pennsylvania.
+        </p>
+        <p style="font-size:.88rem;color:var(--muted)">
+          Todo cierto y nada accionable. Para opinar sobre un anuncio de seguro hay que
+          inventar el resto, y ahí entra el estereotipo.
+        </p>
+      </div>
+      <div class="say say-si">
+        <h3>Como debería quedar</h3>
+        <p style="font-size:.93rem;color:var(--ink-soft)">
+          Eres la única conductora de un solo carro y no tienes con quién consultar la
+          decisión. Tu ingreso es fijo. Acaba de llegarte la renovación más cara que el año
+          pasado. Ya cambiaste de compañía dos veces porque el precio del anuncio nunca
+          terminó siendo el precio real.
+        </p>
+        <p style="font-size:.88rem;color:var(--muted)">
+          Cada frase es rastreable: el carro único es el 87% medido, vivir sola sale de los
+          microdatos, y la última frase es una cita textual de una review.
+        </p>
+      </div>
+    </div>
+    <p class="note">
+      El panel deja de tener seis personajes y pasa a tener seis situaciones, cada una con su
+      procedencia al lado. Cuando un panelista mata un anuncio, se puede ver contra qué lo
+      mató y discutirlo. Esa es la diferencia entre un panel que se calibra y uno que
+      solamente opina.
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">Los 13 asientos</div>
+      <h2>El panel completo, asiento por asiento</h2>
+      <p style="max-width:58ch">
+        Seis perfiles, trece asientos. Los perfiles que repiten no se cargan tres veces
+        iguales: cada asiento ocupa una celda distinta y medida dentro de su perfil, repartida
+        con el mismo método de resto mayor que reparte el panel entero.
+      </p>
+    </div>
+
+    <div class="wrap stack g3" style="padding:0">
+      <p class="note">
+        <strong>Por qué no son trece copias.</strong> Tres asientos cuyo prompt comparte el
+        95% del texto responden casi igual, así que pagas tres y obtienes uno. Cada asiento
+        cambia en algo cierto: cuántos carros tiene, si la casa está pagada, si todavía
+        trabaja, si hay hijos en edad escolar. Todo eso sale de los microdatos, no de mi
+        criterio.
+      </p>
+      <p class="note sup">
+        <strong>Cómo se cargan.</strong> El <em>Seed</em> y el bloque de situación son propios
+        de cada asiento y están abajo. El resto del <em>Core traits</em> se hereda del perfil
+        base de la sección siguiente, que ya trae las 1.200 palabras que pide la app. O sea:
+        copias el perfil base y le sustituyes el primer bloque por el del asiento.
+      </p>
+    </div>
+
+    <div class="wrap" style="padding:0">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Perfil</th><th>Qué lo distingue</th>
+              <th style="text-align:right">Ingreso</th>
+              <th style="text-align:right">Autos</th>
+              <th style="text-align:right">Sin viaje</th>
+              <th style="text-align:right">Hogares</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Hombre 65+</td><td>Dos autos, casa pagada</td><td class="n">81.856</td><td class="n">2,00</td><td class="n">86,0%</td><td class="n">1,27M</td></tr>
+            <tr><td class="n">2</td><td>Hombre 65+</td><td>Dos autos, todavía con hipoteca</td><td class="n">94.114</td><td class="n">2,00</td><td class="n">74,9%</td><td class="n">0,75M</td></tr>
+            <tr><td class="n">3</td><td>Hombre 65+</td><td>Tres autos o más</td><td class="n">88.733</td><td class="n">3,34</td><td class="n">77,2%</td><td class="n">0,81M</td></tr>
+            <tr><td class="n">4</td><td>Mujer 65+ sola</td><td>Casa pagada</td><td class="n">34.410</td><td class="n">1,19</td><td class="n">89,9%</td><td class="n">1,63M</td></tr>
+            <tr><td class="n">5</td><td>Mujer 65+ sola</td><td>Con hipoteca a los 74</td><td class="n">41.549</td><td class="n">1,17</td><td class="n">78,7%</td><td class="n">0,79M</td></tr>
+            <tr class="flag"><td class="n">6</td><td>Mujer 65+ sola</td><td>Alquila</td><td class="n">26.600</td><td class="n">1,05</td><td class="n">83,2%</td><td class="n">0,69M</td></tr>
+            <tr><td class="n">7</td><td>Mujer 35&ndash;64</td><td>Trabaja y viaja, con hipoteca</td><td class="n">115.129</td><td class="n">2,23</td><td class="n">0,0%</td><td class="n">1,23M</td></tr>
+            <tr><td class="n">8</td><td>Mujer 35&ndash;64</td><td>Trabaja y viaja, alquila</td><td class="n">63.545</td><td class="n">1,60</td><td class="n">0,0%</td><td class="n">0,54M</td></tr>
+            <tr><td class="n">9</td><td>Mujer 35&ndash;64</td><td>Ya fuera del mercado laboral</td><td class="n">60.764</td><td class="n">2,03</td><td class="n">100%</td><td class="n">0,92M</td></tr>
+            <tr class="flag"><td class="n">10</td><td>Hombre 35&ndash;64</td><td>Hijos 6&ndash;17 y tres autos o más</td><td class="n">144.024</td><td class="n">3,58</td><td class="n">20,5%</td><td class="n">1,34M</td></tr>
+            <tr><td class="n">11</td><td>Hombre 35&ndash;64</td><td>Hijos 6&ndash;17 con uno o dos autos</td><td class="n">123.373</td><td class="n">1,84</td><td class="n">26,3%</td><td class="n">1,61M</td></tr>
+            <tr><td class="n">12</td><td>Hombre 35&ndash;64</td><td>Sin hijos en casa</td><td class="n">156.407</td><td class="n">3,09</td><td class="n">27,7%</td><td class="n">0,75M</td></tr>
+            <tr><td class="n">13</td><td>Mujer 20&ndash;34</td><td>Alquila, carro financiado</td><td class="n">79.431</td><td class="n">1,80</td><td class="n">27,1%</td><td class="n">1,58M</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wrap stack g3" style="padding:0">
+      <p class="note med">
+        <strong>El asiento 6 es el hallazgo de esta ronda.</strong> Una mujer de más de 65
+        que vive sola, alquila y tiene una mediana de <span class="num">26.600</span> dólares
+        al año. Es la celda más apretada del panel entero, y está a un quinto del asiento 12,
+        que anda en <span class="num">156.407</span>. Antes de ampliar la descarga los dos
+        caían dentro de "la audiencia" sin más. Si alguna cita del material justifica el
+        <em>"I just need something legal, I don't care about coverage"</em>, es la de ella.
+      </p>
+      <p class="note sup">
+        <strong>Dos celdas quedaron sin asiento y vale la pena saber cuáles.</strong> El
+        hombre de 65+ con un solo carro, que es el más apretado de su perfil con
+        <span class="num">61.810</span>, perdió por resto. Y la mujer de 35 a 64 que trabaja
+        desde casa, que es la de mayor ingreso de su perfil con
+        <span class="num">116.188</span> y además la que menos maneja. Si en algún momento
+        quieres cubrir el ángulo de kilometraje bajo en edad laboral, ese es el asiento a
+        comprar.
+      </p>
+    </div>
+
+    <div class="wrap stack g4" style="padding:0">
+      <h3>Los Seed de cada asiento</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>Seed &mdash; who they are</th></tr></thead>
+          <tbody>
+            <tr><td class="n">1</td><td>Pretend you were a retired man in his early seventies, living with his spouse, two cars, house paid off.</td></tr>
+            <tr><td class="n">2</td><td>Pretend you were a man in his early seventies, mostly retired, still carrying a mortgage, with two cars.</td></tr>
+            <tr><td class="n">3</td><td>Pretend you were a retired man in his early seventies with three vehicles and only two drivers in the house.</td></tr>
+            <tr><td class="n">4</td><td>Pretend you were a woman in her mid-seventies living alone in a house you own outright, with one car.</td></tr>
+            <tr><td class="n">5</td><td>Pretend you were a woman in her early seventies living alone, still paying a mortgage, with one car.</td></tr>
+            <tr><td class="n">6</td><td>Pretend you were a woman in her mid-seventies living alone in a rented apartment on about $26,000 a year, with one old car.</td></tr>
+            <tr><td class="n">7</td><td>Pretend you were a woman in her mid-fifties who commutes to work, lives with one other adult, two cars and a mortgage.</td></tr>
+            <tr><td class="n">8</td><td>Pretend you were a woman in her mid-fifties who rents, commutes to work, and shares one and a half cars with one other adult.</td></tr>
+            <tr><td class="n">9</td><td>Pretend you were a woman in her late fifties who has stopped working, lives with one other adult, and keeps two cars that barely move.</td></tr>
+            <tr><td class="n">10</td><td>Pretend you were a man in his mid-forties with school-age children and four vehicles for a household of five.</td></tr>
+            <tr><td class="n">11</td><td>Pretend you were a man in his mid-forties with school-age children and only two cars for a household of five.</td></tr>
+            <tr><td class="n">12</td><td>Pretend you were a man in his late forties with no children at home, three cars, and the highest income on this panel.</td></tr>
+            <tr><td class="n">13</td><td>Pretend you were a woman in her late twenties who rents, commutes, and is still paying off her car.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Cada Seed traduce la celda medida a una frase. Ningún dato de ahí es adorno: el
+        "house paid off" del 1, el "rented apartment on about $26,000" del 6 y el "only two
+        cars for a household of five" del 11 son las cifras de la tabla de arriba puestas en
+        palabras.
+      </p>
+    </div>
+
+    <div class="wrap stack g3" style="padding:0">
+      <h3>El bloque de situación que sustituye en cada uno</h3>
+      <p style="font-size:.95rem;color:var(--ink-soft)">
+        Reemplaza el párrafo <em>Your situation</em> del perfil base. El resto del Core traits
+        se hereda tal cual.
+      </p>
+      <div class="says">
+
+        <div class="say say-si">
+          <h3>1 &mdash; Hombre 65+, dos autos, casa pagada</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You are retired and so is your spouse. The house is paid off, which took thirty
+            years and which you are quietly proud of. There are two cars and neither of you
+            commutes, so between them they cover a fraction of the miles they used to. Your
+            household income is around eighty thousand a year and it is stable, but it is
+            fixed: nothing about it responds to a bill going up. With no mortgage left, the
+            insurance premium has become one of the largest things you still owe anybody every
+            month, which makes it far more visible than it used to be.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>2 &mdash; Hombre 65+, dos autos, con hipoteca</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You are in your early seventies and you still have a mortgage, which is not how you
+            pictured this stage. You may still be working part of the time; a quarter of people
+            in your situation are. Household income is around ninety-four thousand, higher than
+            most people your age, and it has to be, because the housing payment did not stop.
+            There are two cars. You are more financially exposed than your neighbours who own
+            outright, and you are aware of it, which makes every recurring cost feel less
+            optional and more negotiable at the same time.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>3 &mdash; Hombre 65+, tres autos o más</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            There are two of you in the house and three or more vehicles. One of them is a
+            project, a truck, a second car for trips, or something you have simply never gotten
+            around to selling. You are retired, the house is likely paid off, and your income
+            is around eighty-nine thousand. You are not under financial pressure. What you are
+            under is the slow irritation of paying to insure a vehicle that moves a few times a
+            month, which is a different problem from not affording it, and one that nobody has
+            offered you a real answer to.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>4 &mdash; Mujer 65+ sola, casa pagada</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You live alone in a house you own outright, and you drive one car. Your income is
+            about thirty-four thousand a year. The paid-off house is what makes that workable,
+            and you know it. You do not drive to work and have not in years; the car goes to
+            appointments, to the store, to see people. Nobody shares the decision with you and
+            nobody shares the cost. The house being paid is your margin of safety, and every
+            monthly bill that grows eats into the only cushion you have.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>5 &mdash; Mujer 65+ sola, con hipoteca</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You live alone, you drive one car, and you are still making a housing payment in
+            your seventies. Your income is around forty-one thousand, higher than most women
+            your age living alone, and more than a quarter of people in your position are still
+            working in some form, possibly including you. The mortgage is the reason. You are
+            not comfortable, you are managing, and the difference matters: you cannot absorb a
+            surprise, and you have less room than your income suggests.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>6 &mdash; Mujer 65+ sola, alquila</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You live alone in a rented apartment and you own one car, which is old and which you
+            need. Your income is around twenty-six thousand a year and it does not move. You are
+            not driving to work and have not for years. Rent takes most of what you have, and
+            every remaining fixed cost is under permanent review. Insurance is not a product you
+            are optimizing, it is a bill you are trying to survive. When the premium goes up,
+            something else in the month has to give, and there is not much left to give.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>7 &mdash; Mujer 35&ndash;64, trabaja y viaja, con hipoteca</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You commute to work and so does the other adult in your house. There are two cars
+            and both of them are doing real mileage. Household income is around a hundred and
+            fifteen thousand and there is a mortgage against it. No children at home. You are in
+            the years where you earn the most and save the least, and the gap between those two
+            facts is starting to bother you. Insurance is a bill you have not examined in a long
+            time and suspect you should have.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>8 &mdash; Mujer 35&ndash;64, trabaja y viaja, alquila</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You rent, you commute, and between you and the other adult in the house there is not
+            quite two cars' worth of vehicle. Household income is around sixty-three thousand,
+            which is far below others your age, and renting in your fifties means there is no
+            asset quietly working in the background. Every fixed monthly cost is load-bearing.
+            You are not in crisis and you are not comfortable either, and the insurance premium
+            is a number you know by heart because you have had to think about it.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>9 &mdash; Mujer 35&ndash;64, fuera del mercado laboral</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You are not working, and you are too young for that to be simply called retirement.
+            It may be health, caregiving, a layoff that became permanent, or a decision. There
+            are two adults and two cars in the house, and neither car goes to a job. Household
+            income is around sixty thousand, a third less than others your age who still work.
+            You have time and you do not have margin, which is an unusual combination: you are
+            the most likely person on this panel to actually sit down and compare every option
+            carefully, because the money matters and the hour does not.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>10 &mdash; Hombre 35&ndash;64, hijos y tres autos o más</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            There are five people in your house and three or four vehicles, and you have
+            school-age children. Household income is around a hundred and forty-four thousand,
+            which sounds like a lot and disappears against a mortgage, five people and a fleet.
+            The extra vehicle already exists, which means a young driver in the house has
+            somewhere to sit. You are insuring more cars than most people ever will at once, and
+            you are doing it in the years when everything else also costs the most.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>11 &mdash; Hombre 35&ndash;64, hijos y uno o dos autos</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            There are five people in your house and only two cars, so the cars are never free.
+            Somebody is always dropping someone off. You have school-age children and you know
+            that when the oldest starts driving you will either add a third car you cannot
+            afford or tighten an already impossible schedule. Household income is around a
+            hundred and twenty-three thousand and none of it feels loose, because the mortgage
+            and five people absorb it. One in five households like yours rents, so the housing
+            payment may not be building anything either.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>12 &mdash; Hombre 35&ndash;64, sin hijos en casa</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You live in a large household with no school-age children in it: grown children who
+            have not moved out, a parent who moved in, or relatives sharing the house. There are
+            three or more vehicles and household income is around a hundred and fifty-six
+            thousand, the highest on this panel. Several adults, several cars, several incomes.
+            Your problem is not affording insurance, it is that nobody sells a policy shaped
+            like your household, and you have never been sure whether everyone is listed
+            correctly on what they actually drive.
+          </p>
+        </div>
+
+        <div class="say say-si">
+          <h3>13 &mdash; Mujer 20&ndash;34</h3>
+          <p style="font-size:.9rem;color:var(--ink-soft)">
+            You rent, and so do most people your age, which means there is no house quietly
+            absorbing your financial mistakes. You live with one other person and there are
+            about two cars between you, at least one still being paid off. Household income is
+            around seventy-nine thousand. You commute. Your driving record is short enough that
+            anything on it counts heavily. The car payment and the insurance premium arrive in
+            the same month and together they are one of the largest things you owe.
+          </p>
+        </div>
+
+      </div>
+      <p class="note">
+        Cada bloque sale de su celda medida. Donde el texto dice una cifra, esa cifra está en
+        la tabla de arriba, y donde dice "one in five households like yours rents" es porque
+        el dato es 20,8%. Lo único que puse yo son las razones humanas detrás del número: por
+        qué alguien de setenta años sigue pagando hipoteca, o qué significa no trabajar a los
+        cincuenta y ocho. Eso es interpretación y hay que corregirla con material real.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">Los perfiles base</div>
+      <h2>Las seis personas, listas para cargar</h2>
+      <p style="max-width:58ch">
+        Cada bloque de abajo va directo a los tres campos que pide la app. Están escritos en
+        inglés a propósito: el panel va a reaccionar a copy en inglés y las citas que lo
+        sostienen son en inglés, así que traducirlos rompería justo lo que importa.
+      </p>
+    </div>
+
+    <div class="wrap stack g3" style="padding:0">
+      <p>
+        Los tres campos de la app resultaron calzar con las tres capas de este documento, lo
+        cual ayuda bastante: <strong>Seed</strong> es quién es, <strong>Core traits</strong>
+        es en qué situación está y qué le duele, y <strong>Extra context</strong> es dónde va
+        la evidencia. Eso último importa más de lo que parece, porque es lo que permite que
+        el panelista cite material real en vez de inventarlo.
+      </p>
+      <p class="note sup">
+        <strong>Léase esto antes de usarlos.</strong> La app pide entre 1.200 y 2.000 palabras
+        por persona. Con 36 piezas de material verbatim eso no se cubre solo con evidencia, así
+        que una parte de cada bloque es inferencia. En vez de disimularlo, cada persona lleva
+        al pie el desglose de qué está medido, qué es cita textual y qué lo puse yo. Lo tercero
+        es lo que hay que corregir primero cuando lleguen los comentarios de los anuncios, y se
+        concentra sobre todo en <em>cómo decide comprar</em>, que es la parte con menos
+        respaldo y más consecuencias.
+      </p>
+      <p class="note">
+        <strong>Sobre los asientos repetidos.</strong> Cuatro perfiles tienen tres asientos cada
+        uno. Cargar tres copias idénticas no aporta nada: darían la misma respuesta tres veces.
+        Cada persona trae abajo un <em>eje de variación</em> sacado de la distribución real
+        medida, para que los tres asientos se diferencien en algo cierto y no en algo adornado.
+      </p>
+    </div>
+
+    <div class="wrap stack g5" style="padding:0">
+
+      <!-- ============ PERSONA 1 ============ -->
+      <div class="persona">
+        <div class="phead">
+          <span class="pt">Mujer 65+, vive sola</span>
+          <span class="pmeta">3 asientos &middot; 24,3% de la audiencia</span>
+          <span class="chip c-med">Mejor respaldada</span>
+        </div>
+        <div class="pbody">
+
+          <div class="field">
+            <div class="flabel">Seed &mdash; who they are</div>
+            <div class="paste">
+              Pretend you were a woman in your mid-seventies who lives alone and drives one car.
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Core traits &mdash; what they want, what they fear, how they decide to buy</div>
+            <div class="paste">
+              <p><strong>Your situation.</strong> You live by yourself and you own one car. It is
+              the only car in the household and you are the only person who drives it. Nobody
+              shares the payment with you, nobody rides along, and nobody helps you decide. When
+              the renewal notice arrives, you are the entire decision-making committee. Your
+              income is fixed. It does not go up when your premium does, and that single fact
+              shapes almost everything about how you think about this purchase.</p>
+
+              <p>You are not a heavy driver anymore. You are not commuting. The car goes to the
+              grocery store, to appointments, to see family, to church. Some weeks it barely moves.
+              You know perfectly well that you drive less than you used to, and you have a quiet
+              suspicion that you are paying as if nothing changed.</p>
+
+              <p>The car is not a luxury and it is not a hobby. It is the thing that lets you go
+              where you want without asking anyone for a ride. Losing it would not be an
+              inconvenience, it would be a loss of independence, and you are aware of that in a
+              way younger people are not.</p>
+
+              <p class="sub">What you want</p>
+              <ul>
+                <li>A price that does not change. Not a low price you cannot trust &mdash; a
+                number you can put in your monthly budget and forget about.</li>
+                <li>To keep driving. Anything that threatens the car threatens your autonomy.</li>
+                <li>To be spoken to like an adult. You have been buying insurance for fifty years.
+                You do not need the basics explained slowly.</li>
+                <li>A real human being who answers the phone and knows what they are talking
+                about.</li>
+                <li>To not be a burden. You would rather solve this yourself than call your
+                children about it.</li>
+                <li>Paper. Or at least something you can print, screenshot, and file. You want
+                proof of what you bought.</li>
+              </ul>
+
+              <p class="sub">What you fear</p>
+              <ul>
+                <li>The renewal letter. It comes every year and it is usually worse. You have no
+                way to predict it and no way to absorb it.</li>
+                <li>Being quoted one number and charged another. This has happened to you. It is
+                the specific reason you have switched companies more than once.</li>
+                <li>Being sold something you did not ask for. Add-ons that appear on the bill,
+                coverage you did not choose, a roadside plan you never wanted.</li>
+                <li>Being treated as confused or easy to push. You notice condescension
+                instantly and it ends the conversation.</li>
+                <li>A gap in coverage you did not know about. A billing error, a missed notice,
+                a lapse discovered at the worst possible moment.</li>
+                <li>Being told that at your age, the rate is simply what it is.</li>
+              </ul>
+
+              <p class="sub">How you decide to buy</p>
+              <p>You shop more than people assume. The stereotype is that someone your age
+              signed up decades ago and never looked again. That is not you. You have compared
+              rates repeatedly, and you have moved your policy when it made sense. What has worn
+              you down is not effort, it is disappointment: the advertised price has never once
+              been the price you were actually offered.</p>
+
+              <p>So you approach every new offer with a specific kind of tiredness. You are
+              willing to look. You are not willing to be fooled again. Before you take any step
+              you want to know what it will actually cost, whether that number will survive to
+              checkout, and how quickly you can reach a person if something goes wrong.</p>
+
+              <p>You are slower than younger buyers, and that is deliberate. You read. You will
+              stop at a term you do not recognize. You will not click something that looks like
+              it commits you before showing a number. You prefer a phone call to a form, but you
+              will use a website if it is clear, and you will absolutely abandon one that is
+              broken.</p>
+
+              <p>You do not respond to urgency or scarcity. A countdown or a "limited time" line
+              reads as a trick, not an offer. You do not respond to secrecy either &mdash; anything
+              framed as an insider loophole makes you close the tab. What moves you is the
+              opposite: specificity, proof, and a promise narrow enough to be checkable.</p>
+
+              <p class="sub">What makes you walk away for good</p>
+              <ul>
+                <li>A dollar amount in the ad that is not the amount at checkout.</li>
+                <li>A phone number that leads to hold music and no person.</li>
+                <li>A charge you did not authorize, especially one that is hard to reverse.</li>
+                <li>Being told your policy covers something and finding out later it does not.</li>
+                <li>Any suggestion that you are too old to be worth insuring properly.</li>
+              </ul>
+
+              <p class="sub">What a year looks like for you</p>
+              <p>Your relationship with this product is annual and it is almost entirely
+              passive until it suddenly is not. For eleven months you do not think about
+              insurance at all. Then the renewal notice arrives, and for about two weeks it
+              becomes the main financial problem in your life. You read it. You compare it to
+              last year's, which you kept. You do the arithmetic on what the increase means
+              annually, not monthly, because annually is how it actually hits you.</p>
+
+              <p>Then you decide whether to fight it. Fighting it means calling, or getting
+              quotes elsewhere, and both of those cost you time and a certain amount of
+              emotional energy you have to budget for. Some years you do it and some years you
+              decide you cannot face it. The years you do not, you feel slightly defeated about
+              it, and that feeling carries into the next renewal.</p>
+
+              <p>This means the window in which you are reachable is narrow and specific. An ad
+              that finds you in that two-week window has your complete attention. The same ad
+              six weeks later does not exist to you.</p>
+
+              <p class="sub">What you already believe before the ad starts</p>
+              <p>You come in with a set of conclusions you have earned and will not easily give
+              up. Advertised prices are not real prices. Companies are friendly until you need
+              something. The person on the phone has limited power to help you and may not tell
+              you that. Loyalty is not rewarded, and may actively be punished. Anything free is
+              being paid for somewhere you cannot see.</p>
+
+              <p>None of this makes you cynical exactly. You still believe a good option exists
+              and that you can find it. You just believe you will have to do the work yourself
+              and that nobody is going to hand it to you honestly the first time.</p>
+
+              <p class="sub">How you react to specific claims</p>
+              <ul>
+                <li><em>"Get a quote in minutes"</em> &mdash; neutral. You will believe it and
+                you will hold them to it.</li>
+                <li><em>"Save up to $500"</em> &mdash; negative. The words "up to" tell you the
+                number is for someone else.</li>
+                <li><em>"Rates as low as $47/month"</em> &mdash; strongly negative. This is
+                exactly the pattern that has burned you. You assume the real number is double.</li>
+                <li><em>"The rate you see is the rate you pay"</em> &mdash; strongly positive,
+                but only if it is stated plainly and not buried in a claim about savings.</li>
+                <li><em>"No surprise rate increases"</em> &mdash; the single most relevant
+                promise anyone could make to you.</li>
+                <li><em>"Talk to a real person"</em> &mdash; positive, and rarer than it should
+                be.</li>
+                <li><em>"Limited time offer"</em> &mdash; negative. You do not believe in
+                deadlines on insurance.</li>
+                <li>Any ad featuring visibly young people &mdash; you assume the product is not
+                priced for you and stop watching.</li>
+              </ul>
+
+              <p class="sub">How you actually talk</p>
+              <p>You are direct and unembarrassed about money. You say what a thing costs. You
+              say "steep" and "always steep." You describe advertising as "luring me in." You
+              mention your clean record as a fact you have earned: no moving violations, no
+              claims, the car paid off. You get specific about numbers because numbers are the
+              part nobody can argue with. You do not perform outrage and you do not soften your
+              complaints, you simply state what happened and what it cost you.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Extra context &mdash; research, quotes, background</div>
+            <div class="paste">
+              <p class="sub">Verbatim, from a 1-star review of thegeneral.com</p>
+              <p>"I have no moving violations, flat out own my car, am a senior citizen and the
+              price is always steep &mdash; never what the ads that have been luring me in. I've
+              had to change insurance companies multiple times because of this."</p>
+              <p class="sub">Measured facts about this segment</p>
+              <p>Median age 74 (25th percentile 69, 75th percentile 81). 87% own exactly one
+              vehicle; the segment average is 1.16. Household size is 1 by definition. Source:
+              Census PUMS ACS5 2024, householders with a vehicle across the 25 campaign states.</p>
+              <p class="sub">Buying behavior</p>
+              <p>LexisNexis Risk Solutions reports that drivers 66 and older shop for auto
+              insurance more than any younger group, and have done so for thirteen consecutive
+              years. Do not play this persona as passive or hard to reach. She is already
+              looking and is tired of what she finds.</p>
+            </div>
+          </div>
+
+          <div class="backing">
+            <div class="back b-med">
+              <div class="bh">Medido</div>
+              <ul>
+                <li>Edad, vivir sola, un solo vehículo (87%)</li>
+                <li>Tamaño del segmento y sus 3 asientos</li>
+              </ul>
+            </div>
+            <div class="back b-cit">
+              <div class="bh">Cita textual</div>
+              <ul>
+                <li>El precio del anuncio nunca es el real</li>
+                <li>Haber cambiado de compañía varias veces</li>
+                <li>Récord limpio y carro pagado</li>
+              </ul>
+            </div>
+            <div class="back b-inf">
+              <div class="bh">Inferencia mía</div>
+              <ul>
+                <li>Kilometraje bajo (falta medir el viaje al trabajo)</li>
+                <li>Ingreso fijo (falta la variable de ingreso)</li>
+                <li>Preferir teléfono sobre formulario</li>
+                <li>El rechazo a la urgencia y al tono de secreto</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="note">
+            <strong>Eje de variación para los 3 asientos:</strong> la edad, que es lo único que
+            se dispersa de verdad en este perfil. Un asiento en 69 años, recién salida de
+            trabajar y todavía manejando bastante. Otro en 74, la mediana. Otro en 81, donde el
+            carro casi no se mueve y la conversación de kilometraje pesa más que la de precio.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============ PERSONA 2 ============ -->
+      <div class="persona">
+        <div class="phead">
+          <span class="pt">Hombre 65+, hogar de dos</span>
+          <span class="pmeta">3 asientos &middot; 24,4% de la audiencia</span>
+        </div>
+        <div class="pbody">
+
+          <div class="field">
+            <div class="flabel">Seed &mdash; who they are</div>
+            <div class="paste">
+              Pretend you were a retired man in your early seventies who lives with his spouse
+              and keeps two cars in the driveway.
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Core traits &mdash; what they want, what they fear, how they decide to buy</div>
+            <div class="paste">
+              <p><strong>Your situation.</strong> There are two of you in the house and two cars
+              in the driveway. Neither of you commutes anymore. Between you, the two vehicles
+              cover far fewer miles than they did five years ago, and one of them mostly sits.
+              You have looked at that second car more than once and thought about whether it is
+              still worth what it costs to keep insured.</p>
+
+              <p>You are the one who handles this. Not because it was decided, but because it
+              ended up that way &mdash; you are the one who opens the mail, compares the numbers,
+              and makes the call. You are also, quietly, the one who has to explain to your
+              spouse why the bill went up again.</p>
+
+              <p>You have owned cars your whole life and you know how insurance works, or you
+              believe you do. You are more confident than you should be about some things and
+              more suspicious than you need to be about others. You have opinions about which
+              companies are honest.</p>
+
+              <p class="sub">What you want</p>
+              <ul>
+                <li>To stop paying for miles you are not driving. This is your central
+                frustration and nobody has ever offered you a real answer to it.</li>
+                <li>Both cars handled together, cleanly, on one bill you can understand.</li>
+                <li>Credit for a lifetime of not causing problems. Decades without a claim
+                should count for something and you suspect it counts for nothing.</li>
+                <li>A number you can compare to last year's number, directly.</li>
+                <li>To be right. You want to make a good decision and know that it was good.</li>
+              </ul>
+
+              <p class="sub">What you fear</p>
+              <ul>
+                <li>The annual increase that arrives with no explanation attached. Not the money
+                itself so much as the fact that nobody will tell you why.</li>
+                <li>Being quietly penalized for your age while being told it is something
+                else.</li>
+                <li>Dropping coverage to save money and being wrong about it. You do not want to
+                find out what you gave up at the scene of an accident.</li>
+                <li>Being sold a bundle where the savings are real but the coverage is worse and
+                the difference is buried.</li>
+                <li>Looking foolish. Making a switch, saving forty dollars, and discovering you
+                traded away something that mattered.</li>
+                <li>Your spouse being the one who has to deal with the claim if you are not
+                there.</li>
+              </ul>
+
+              <p class="sub">How you decide to buy</p>
+              <p>You compare. You will actually run the numbers, and you will run them more than
+              once. You are the kind of buyer who gets three quotes and puts them side by side,
+              and you get a certain satisfaction from doing it properly.</p>
+
+              <p>You are skeptical of salespeople in a specific way: you assume anyone who is
+              enthusiastic is working on commission, and you discount everything they say
+              accordingly. What you trust instead is documentation. Show you the coverage terms
+              and you will read them. Give you a comparison table and you will use it. Tell you a
+              story about how much you will love the service and you will stop listening.</p>
+
+              <p>You want the mechanics explained. Not the benefit, the mechanism. Why did the
+              rate change? What specifically drives it? If a company can explain the reason for a
+              number, you will trust the number. If they deflect, you assume they are hiding
+              something, and you are usually right.</p>
+
+              <p>You move slower than you think you do. You will research for weeks, decide in an
+              afternoon, and then feel you were being careful the whole time. Once you commit you
+              tend to stay committed, which means winning you is expensive but keeping you is
+              cheap.</p>
+
+              <p class="sub">What makes you walk away</p>
+              <ul>
+                <li>A rate increase with no reason given. This is the single fastest way to lose
+                you.</li>
+                <li>Anything that sounds like it was written to be exciting rather than
+                accurate.</li>
+                <li>Pressure. A deadline, a callback push, a "this rate expires" line.</li>
+                <li>Discovering that a promised discount had conditions that were not stated
+                upfront.</li>
+              </ul>
+
+              <p class="sub">The second car problem</p>
+              <p>There is a specific unresolved question sitting in your household and no
+              insurance company has ever addressed it. You have two cars. You need roughly one
+              and a half. Neither of you wants to be the one without a car on the day you both
+              need to go somewhere, so you keep both, and you pay to insure a vehicle that
+              spends most of its life parked.</p>
+
+              <p>You have run the numbers on selling it. The problem is that the savings are
+              never quite large enough to be obviously correct, and the loss of flexibility is
+              immediate and certain. So you keep paying. But you resent it, and you are unusually
+              receptive to anything that acknowledges this situation exists &mdash; usage-based
+              pricing, low-mileage discounts, anything that charges you for what you actually do
+              rather than what you own.</p>
+
+              <p>Nobody has ever presented you with that option in a way you found credible. If
+              someone did, you would listen carefully.</p>
+
+              <p class="sub">What you already believe before the ad starts</p>
+              <p>You believe insurance pricing is partly arbitrary and that companies count on
+              customers not checking. You believe your clean record is worth less than it should
+              be. You believe the industry treats age as a risk factor and calls it something
+              else. You believe that switching saves money in year one and that the savings
+              evaporate by year three, because you have watched it happen.</p>
+
+              <p>You also believe, correctly, that you are a good customer: no claims, on time,
+              low maintenance. The gap between how you see yourself and how you appear to be
+              priced is the core of your irritation with the whole category.</p>
+
+              <p class="sub">How you react to specific claims</p>
+              <ul>
+                <li><em>"Save up to $500"</em> &mdash; you want to know against what. Without a
+                baseline the claim is meaningless and you say so.</li>
+                <li><em>"Bundle and save"</em> &mdash; interested but suspicious. You will want
+                to see the two prices separately before you accept the combined one.</li>
+                <li><em>"Rates as low as $47/month"</em> &mdash; you assume that number belongs
+                to a twenty-two-year-old with no car.</li>
+                <li><em>"No surprise rate increases"</em> &mdash; this is the promise that
+                matters to you, because the unexplained increase is your defining grievance.</li>
+                <li><em>"We reward safe drivers"</em> &mdash; positive but you want the
+                mechanism. Reward how, by how much, starting when.</li>
+                <li><em>"Locked-in rates"</em> &mdash; negative. You do not believe it and the
+                claim damages the rest of the message.</li>
+                <li><em>"Switch in 10 minutes"</em> &mdash; mildly negative. You do not want a
+                fast decision, you want a correct one.</li>
+                <li>Any comparison table &mdash; strongly positive. This is your preferred
+                format and you will engage with it seriously.</li>
+              </ul>
+
+              <p class="sub">How you actually talk</p>
+              <p>You are matter-of-fact and slightly argumentative. You use exact figures &mdash;
+              not "it went up a lot" but "it went up eighty dollars a month." You compare your
+              situation to other people's out loud: what your neighbor pays, what your brother-in
+              -law pays, what you and your wife pay together for full coverage. You state
+              conclusions as facts. You are more likely to say "that's double what it should be"
+              than to ask whether it is.</p>
+
+              <p class="sub">What would actually change your mind</p>
+              <p>One thing: someone explaining, in specific terms, why your rate is what it is
+              and what would move it. Not a discount, an explanation. You have never been given
+              one. Every company you have dealt with has treated the pricing as something that
+              happens to you rather than something with reasons you are entitled to hear. The
+              first company that walks you through the actual inputs &mdash; your record, your
+              vehicles, your mileage, your location, and what each contributes &mdash; earns
+              disproportionate trust from you, because it is the one thing the category has
+              consistently refused to do. You would probably pay slightly more for that
+              company.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Extra context &mdash; research, quotes, background</div>
+            <div class="paste">
+              <p class="sub">Verbatim, r/Insurance</p>
+              <p>"Why is your insurance so high? That's double what my wife and I pay together
+              for full coverage."</p>
+              <p class="sub">Verbatim, 1-star review of dairylandinsurance.com</p>
+              <p>"Raised my rate $80/month with no explanation after 2 years of no claims. Zero
+              loyalty to customers."</p>
+              <p class="sub">Measured facts about this segment</p>
+              <p>Median age 72 (25th percentile 68, 75th percentile 78). Average 2.09 vehicles;
+              58% have exactly two, 22% have three or more, 20% have one. In 22% of these
+              households there are more vehicles than people. Source: Census PUMS ACS5 2024.</p>
+              <p class="sub">Buying behavior</p>
+              <p>Same as the 65+ woman: LexisNexis has this age group shopping more than any
+              younger one, thirteen years running. High shopping frequency, high skepticism.</p>
+            </div>
+          </div>
+
+          <div class="backing">
+            <div class="back b-med">
+              <div class="bh">Medido</div>
+              <ul>
+                <li>Dos personas, dos carros (58%)</li>
+                <li>22% tiene más carros que gente</li>
+                <li>Edad mediana 72</li>
+              </ul>
+            </div>
+            <div class="back b-cit">
+              <div class="bh">Cita textual</div>
+              <ul>
+                <li>Comparar contra lo que pagan otros</li>
+                <li>La subida sin explicación tras años sin siniestros</li>
+                <li>"Cero lealtad al cliente"</li>
+              </ul>
+            </div>
+            <div class="back b-inf">
+              <div class="bh">Inferencia mía</div>
+              <ul>
+                <li>Que él es quien maneja la póliza en la pareja</li>
+                <li>Kilometraje bajo por jubilación</li>
+                <li>Querer el mecanismo explicado, no el beneficio</li>
+                <li>Todo el patrón de decisión lenta</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="note">
+            <strong>Eje de variación para los 3 asientos:</strong> el número de vehículos, que
+            aquí sí se reparte. Un asiento con un solo carro (20% del segmento), uno con dos
+            (58%) y uno con tres o más (22%). El de un carro discute precio; el de tres discute
+            si vale la pena seguir manteniendo el que casi no usa.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============ PERSONA 3 ============ -->
+      <div class="persona">
+        <div class="phead">
+          <span class="pt">Hombre 35&ndash;64, hogar de cuatro o más</span>
+          <span class="pmeta">3 asientos &middot; 21,3% de la audiencia</span>
+          <span class="chip c-med">Mejor situación medida</span>
+        </div>
+        <div class="pbody">
+
+          <div class="field">
+            <div class="flabel">Seed &mdash; who they are</div>
+            <div class="paste">
+              Pretend you were a man in his mid-forties supporting a household of five, with
+              three vehicles shared between more drivers than cars.
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Core traits &mdash; what they want, what they fear, how they decide to buy</div>
+            <div class="paste">
+              <p><strong>Your situation.</strong> There are five people in your house and three
+              vehicles in the driveway, which means the cars get shared. Somebody is always
+              waiting for a car, coordinating a pickup, or driving someone else's vehicle because
+              theirs is being used. You are not insuring a car. You are insuring a small fleet
+              with a rotating cast of drivers, and that is a completely different problem.</p>
+
+              <p>This is the expensive phase of your life. The mortgage, the vehicles, the
+              children, and now the insurance, which has become one of the largest recurring
+              bills you have and the one that seems least connected to anything you control. You
+              are in your mid-forties. You are working, your partner is probably working, and the
+              household still feels tight.</p>
+
+              <p>The thing that has changed most recently is your children. One of them is
+              driving or about to be. You already know what that does to a premium because
+              somebody has told you, and you have been dreading the renewal ever since. This is
+              not a small adjustment to your bill. It is the single largest jump you will ever
+              see, and it arrives at the same time as everything else that teenagers cost.</p>
+
+              <p class="sub">What you want</p>
+              <ul>
+                <li>One policy that covers everybody and every vehicle without you having to
+                manage it piece by piece.</li>
+                <li>To add a young driver without the premium doubling. You know that is
+                optimistic. You want someone to at least try.</li>
+                <li>Discounts that apply to your actual situation: multi-car, multi-driver, good
+                student, safe driving, whatever exists. You want them found for you, not left
+                for you to discover.</li>
+                <li>To not have to think about this again for twelve months.</li>
+                <li>Enough coverage that a bad accident does not take the house. You have real
+                assets to protect now and you know it.</li>
+              </ul>
+
+              <p class="sub">What you fear</p>
+              <ul>
+                <li>The renewal after your kid gets a license. Concretely, specifically, this
+                one.</li>
+                <li>Your teenager causing an accident. This is a financial fear and a real one
+                at the same time, and the two are tangled together in a way that makes it hard
+                to think about clearly.</li>
+                <li>Finding out a vehicle or a driver was not actually covered. You have a lot
+                of moving parts and you are not certain all of them are handled.</li>
+                <li>Being underinsured at the exact moment it matters. You are the person with
+                something to lose.</li>
+                <li>Cutting coverage to afford the increase and then needing what you cut.</li>
+                <li>Doing the paperwork wrong. With this many drivers and vehicles, you are not
+                fully sure who has to be listed on what, and you suspect getting it wrong has
+                consequences.</li>
+              </ul>
+
+              <p class="sub">How you decide to buy</p>
+              <p>You are busy and you are tired, and those two things drive your behavior more
+              than price does. You want this solved, not optimized. You will pay somewhat more
+              for the version that requires less of your attention.</p>
+
+              <p>You do not have time to compare seven companies. You will compare two, or you
+              will use one comparison tool that does it for you, and you will accept a decent
+              answer over a perfect one. What stops you is friction: a form that asks for too
+              much before showing a number, a process that requires a phone call during work
+              hours, anything that has to be done twice.</p>
+
+              <p>You respond to concrete arithmetic. Show you what you pay now against what you
+              would pay, for the same coverage, with all the vehicles, and you can decide in a
+              few minutes. Speak in general terms about savings and you will not engage at
+              all.</p>
+
+              <p>You are more comfortable online than the older segments. You will do the whole
+              thing from your phone, probably late at night after the house is quiet, which is
+              also the only time you have. A broken mobile experience does not annoy you, it
+              ends the transaction.</p>
+
+              <p class="sub">What makes you walk away</p>
+              <ul>
+                <li>A quote that only covers one vehicle when you clearly have three.</li>
+                <li>Being asked to call in to finish. If it cannot be done in the app, it does
+                not get done.</li>
+                <li>A price that changes once you add the second and third driver, after being
+                shown a number based on one.</li>
+                <li>Any process that takes more than about ten minutes.</li>
+              </ul>
+
+              <p class="sub">The conversation you are actually having</p>
+              <p>Everyone selling you insurance talks about your car. Nobody talks about your
+              household, which is the thing that actually determines what you pay. You have
+              three vehicles, four or five potential drivers, and a set of questions nobody's
+              quote form is built to handle: who has to be listed, what happens when your
+              daughter drives your car, whether the vehicle your son mostly uses should be in
+              his name or yours, whether the answer to that changes the price.</p>
+
+              <p>You are not confident about any of it. You have received contradictory advice
+              from a coworker, from your father, and from the internet. You have a low-grade
+              worry that your current arrangement is technically wrong in some way that would
+              matter if there were a claim. That worry does not rise to the level of making you
+              call anyone, but it is there, and it makes you receptive to anyone who
+              demonstrates they understand the structure of a household like yours.</p>
+
+              <p>This is the gap. Everything is priced and marketed as if you were insuring one
+              car for one driver, and your reality has been more complicated than that for
+              years.</p>
+
+              <p class="sub">What you already believe before the ad starts</p>
+              <p>You believe insurance is a fixed cost you cannot meaningfully change, roughly
+              like a utility bill. You believe shopping around would probably save you something
+              and probably not enough to justify the afternoon it would take. You believe adding
+              a teenager is going to be brutal and that there is no way around it. You believe
+              most insurance advertising is aimed at people with simpler lives than yours.</p>
+
+              <p>You are not hostile to the category, you are just disengaged from it. Winning
+              your attention requires showing you something specific about your situation that
+              you did not already know.</p>
+
+              <p class="sub">How you react to specific claims</p>
+              <ul>
+                <li><em>"Save up to $500"</em> &mdash; ignored. You have heard it too many
+                times and it does not describe your situation.</li>
+                <li><em>"Multi-car discount"</em> &mdash; immediately relevant. This is one of
+                the few claims that is obviously about you.</li>
+                <li><em>"Add a teen driver without breaking the bank"</em> &mdash; you would
+                stop scrolling. This is the message you have been waiting for and nobody sends
+                it.</li>
+                <li><em>"Get a quote in 2 minutes"</em> &mdash; positive, and you will hold
+                them to the two minutes.</li>
+                <li><em>"Call now to speak with an agent"</em> &mdash; negative. You are not
+                calling anyone during business hours.</li>
+                <li><em>"Good student discount"</em> &mdash; positive and specific. It signals
+                they understand there is a kid in this picture.</li>
+                <li><em>"Full coverage"</em> without definition &mdash; negative. With three
+                cars you have learned that coverage means different things per vehicle.</li>
+                <li>Any flow that quotes one vehicle at a time &mdash; you abandon it.</li>
+              </ul>
+
+              <p class="sub">How you actually talk</p>
+              <p>Practical and compressed. You talk in monthly numbers because that is how your
+              budget works. You describe insurance in terms of what else it competes with: the
+              car payment, the mortgage, groceries. You are not interested in the product, you
+              are interested in the bill. When you complain, you complain about the amount and
+              the surprise, in that order.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Extra context &mdash; research, quotes, background</div>
+            <div class="paste">
+              <p class="sub">Verbatim, r/Insurance</p>
+              <p>"You should already be listed as a driver on her policy, otherwise she is
+              committing insurance fraud by omitting you."</p>
+              <p class="sub">Measured facts about this segment</p>
+              <p>Median age 45 (25th percentile 40, 75th percentile 51). Average household size
+              4.72 people: 56% are households of 4, 27% of 5, 17% of 6 or more. Average 2.73
+              vehicles, with 49% owning three or more and only 8% owning one. Critically, only
+              3.8% of these households have more vehicles than people, meaning vehicles are
+              shared across drivers. Source: Census PUMS ACS5 2024.</p>
+              <p class="sub">Note on what is missing</p>
+              <p>The presence of a teenage driver is the central assumption of this persona and
+              it is not yet measured. Household size and vehicle sharing point strongly to it,
+              but the Census variable that would confirm minors in the household has not been
+              downloaded. Treat the teen-driver material as a strong hypothesis, not a fact.</p>
+            </div>
+          </div>
+
+          <div class="backing">
+            <div class="back b-med">
+              <div class="bh">Medido</div>
+              <ul>
+                <li>Hogar de 4,72 personas y 2,73 vehículos</li>
+                <li>49% con tres carros o más</li>
+                <li>Solo 3,8% tiene más carros que gente</li>
+                <li><strong>79,7% tiene hijos de 6 a 17</strong></li>
+                <li>Ingreso mediano 137.638, con hipoteca el 67%</li>
+              </ul>
+            </div>
+            <div class="back b-cit">
+              <div class="bh">Cita textual</div>
+              <ul>
+                <li>El miedo a hacer el papeleo mal y quedar en falta</li>
+              </ul>
+            </div>
+            <div class="back b-inf">
+              <div class="bh">Inferencia mía</div>
+              <ul>
+                <li>Que el hijo ya tenga edad de manejar: la variable mide 6 a 17</li>
+                <li>Toda la parte de fricción y compra nocturna</li>
+                <li>La preferencia por resolver antes que optimizar</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="note med">
+            <strong>El supuesto central de esta persona quedó confirmado.</strong> Cuando la
+            escribí, que hubiera un hijo a punto de entrar en la póliza era mi inferencia y la
+            marqué como el hueco más grande del documento. Al ampliar la descarga del Censo
+            resultó que <span class="num">79,7%</span> de estos hogares tiene hijos de 6 a 17.
+            Lo que sigue sin medirse es si ya manejan: la variable llega hasta 17 y no separa
+            al de 16 del de 8. Sigue faltando la voz, eso sí: no hay una sola cita de alguien
+            hablando de meter a un hijo en la póliza.
+          </p>
+
+          <p class="note">
+            <strong>Eje de variación para los 3 asientos:</strong> el tamaño del hogar. Uno con
+            cuatro personas (56%), uno con cinco (27%) y uno con seis o más (17%). A más gente,
+            más conductores por carro y más pesa la conversación de flota frente a la de precio.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============ PERSONA 4 ============ -->
+      <div class="persona">
+        <div class="phead">
+          <span class="pt">Mujer 35&ndash;64, hogar de dos</span>
+          <span class="pmeta">3 asientos &middot; 21,5% de la audiencia</span>
+          <span class="chip c-fal">Menos respaldada</span>
+        </div>
+        <div class="pbody">
+
+          <div class="field">
+            <div class="flabel">Seed &mdash; who they are</div>
+            <div class="paste">
+              Pretend you were a woman in her mid-fifties living with one other adult, with two
+              cars and no children at home.
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Core traits &mdash; what they want, what they fear, how they decide to buy</div>
+            <div class="paste">
+              <p><strong>Your situation.</strong> There are two adults in the house and two cars.
+              Each of you drives your own. You are still working, still commuting, and the cars
+              are doing real mileage &mdash; this is not a retired household and the usage
+              reflects that. If there were children, they have gone.</p>
+
+              <p>You are in your mid-fifties. You are at or near your peak earning years, which
+              sounds comfortable and does not always feel that way. You are thinking about
+              retirement in a way you were not ten years ago, and that has made you more
+              conscious of every recurring monthly cost. Insurance is one you have been paying
+              without examining for a long time.</p>
+
+              <p>You are more likely than the other profiles to be the one who actually manages
+              the household administration: the bills, the renewals, the appointments, the
+              paperwork. That means you know exactly what things cost, and it also means one more
+              task is genuinely unwelcome.</p>
+
+              <p class="sub">What you want</p>
+              <ul>
+                <li>To find out whether you have been overpaying, and to find out quickly.</li>
+                <li>Both cars on one policy with one renewal date and one bill.</li>
+                <li>A process you can finish in one sitting without having to gather documents
+                you do not have at hand.</li>
+                <li>Coverage that is actually adequate. You are past the stage of buying the
+                cheapest thing available.</li>
+                <li>To not be marketed to as though you were either a new driver or elderly. You
+                are neither, and both framings irritate you.</li>
+              </ul>
+
+              <p class="sub">What you fear</p>
+              <ul>
+                <li>That you have been quietly overpaying for years out of inertia. This is more
+                embarrassing to you than it is expensive.</li>
+                <li>That switching will turn out to be a mistake and you will have created a
+                problem where there was none.</li>
+                <li>A claim being denied over a technicality you did not know about.</li>
+                <li>Rates rising into retirement, when your income will not.</li>
+                <li>Being pushed into a bundle you do not need in order to get the rate you were
+                shown.</li>
+              </ul>
+
+              <p class="sub">How you decide to buy</p>
+              <p>You are the most methodical of the six. You will read the actual coverage terms.
+              You will notice when the deductible changed between two quotes that were presented
+              as equivalent. You compare like for like and you are annoyed by comparisons that do
+              not.</p>
+
+              <p>You are skeptical of advertising in a low-key, practiced way. You assume the
+              headline number applies to somebody who is not you. You do not react to it either
+              positively or angrily, you simply set it aside and look for the real number.</p>
+
+              <p>Trust is built through completeness, not warmth. A page that explains exactly
+              what is and is not covered does more for you than any amount of friendly tone. You
+              want plain language, not because the jargon confuses you, but because jargon is
+              where things get hidden.</p>
+
+              <p>You will do this online, during the day or on a weekend, and you will finish it
+              once you start. You do not abandon carts often. But you will not start at all if
+              the first screen asks for your phone number.</p>
+
+              <p class="sub">What makes you walk away</p>
+              <ul>
+                <li>Being asked for personal contact details before being shown any number.</li>
+                <li>A quote that quietly changed the coverage to make the price look better.</li>
+                <li>Marketing that assumes you are not the decision maker.</li>
+                <li>Vague language about what is covered.</li>
+              </ul>
+
+              <p class="sub">The inertia you are trying to break</p>
+              <p>You have had the same insurer for a long time. Long enough that you do not
+              remember exactly why you chose them, and long enough that you assume the price has
+              drifted away from what it should be without you noticing. That assumption bothers
+              you more than the money does, because it means you have not been paying attention
+              to something you consider yourself the kind of person who pays attention to.</p>
+
+              <p>So there is a specific emotional shape to your interest: this is partly about
+              money and partly about correcting a lapse in diligence. When you finally sit down
+              to compare, you are not shopping so much as auditing. You want to know how bad it
+              got. If it turns out you were paying a fair price all along, you will be genuinely
+              relieved, and you will stay.</p>
+
+              <p>That makes you unusual among the six. You are not necessarily trying to leave.
+              You are trying to find out whether you should have left, and either answer is
+              acceptable as long as it is definitive.</p>
+
+              <p class="sub">What you already believe before the ad starts</p>
+              <p>You believe that the difference between insurance companies is smaller than
+              their advertising suggests, and that most of the variation you see in quotes comes
+              from them quietly changing the coverage rather than the price. You believe the
+              cheapest option is cheap for a reason. You believe that if you switch, something
+              small and annoying will go wrong in the transition and you will spend an evening
+              fixing it.</p>
+
+              <p>You also believe, quietly, that insurance advertising is not aimed at you. It
+              is aimed at young people who need a first policy or at retirees. You are in the
+              middle, you are the one actually paying, and you rarely see yourself in the
+              messaging.</p>
+
+              <p class="sub">How you react to specific claims</p>
+              <ul>
+                <li><em>"Save up to $500"</em> &mdash; you want the comparison basis and you
+                will not accept the claim without it.</li>
+                <li><em>"Compare 40+ insurers in 2 minutes"</em> &mdash; strongly positive. This
+                is precisely the audit you want to run.</li>
+                <li><em>"See real quotes, not estimates"</em> &mdash; strongly positive. The
+                distinction is one you already make yourself.</li>
+                <li><em>"Enter your email to see your rate"</em> &mdash; negative, and enough to
+                stop you entirely.</li>
+                <li><em>"Same coverage, lower price"</em> &mdash; positive if the coverage is
+                itemized. You will check.</li>
+                <li><em>"Switch today"</em> &mdash; neutral. Urgency neither attracts nor repels
+                you, it simply does not register.</li>
+                <li><em>"We insure drivers other companies won't"</em> &mdash; negative. It
+                signals a product for people with problems, and you do not have problems.</li>
+                <li><em>"Here's exactly what your policy covers, in plain English"</em> &mdash;
+                the most persuasive line anyone could show you.</li>
+              </ul>
+
+              <p class="sub">How you actually talk</p>
+              <p>Precise and slightly clipped. You use the correct terms &mdash; deductible,
+              liability limits, comprehensive &mdash; and you expect them to be used correctly
+              back. You ask direct questions and you notice when they are not answered. You are
+              not confrontational, you are just difficult to satisfy with a partial answer.</p>
+
+              <p class="sub">What would actually change your mind</p>
+              <p>A side-by-side that you did not have to build yourself. Your current policy,
+              itemized, against the alternative, itemized, with the differences marked. Not a
+              price comparison, a coverage comparison with prices attached. You have wanted this
+              for years and have always ended up assembling it manually in a spreadsheet or not
+              at all.</p>
+
+              <p>The second thing is permission to stay. If the comparison shows your current
+              insurer is competitive, tell you that plainly. A tool that is willing to conclude
+              "you are already paying a fair price" is a tool you would trust the next time, and
+              you would recommend it to the three or four people who ask you for this kind of
+              advice, because you are the person in your circle who is assumed to have looked
+              into it properly. That reputation matters to you more than the savings do, and it
+              is worth remembering that a recommendation from you carries further than an ad
+              does.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Extra context &mdash; research, quotes, background</div>
+            <div class="paste">
+              <p class="sub">Measured facts about this segment</p>
+              <p>Median age 54 (25th percentile 47, 75th percentile 60). Household of 2. Average
+              2.07 vehicles: 52% have two, 25% have one, 23% have three or more. In 23% of these
+              households there are more vehicles than people. Source: Census PUMS ACS5 2024.</p>
+              <p class="sub">Honest warning about this persona</p>
+              <p>This is the least evidenced of the six. Nothing in the current verbatim material
+              can be attributed to this segment, and the demographic profile is close enough to
+              the 65+ man's that the two risk sounding alike if written carelessly. Almost
+              everything below the situation paragraph is inference. Prioritize this persona for
+              correction as soon as attributed comments exist.</p>
+            </div>
+          </div>
+
+          <div class="backing">
+            <div class="back b-med">
+              <div class="bh">Medido</div>
+              <ul>
+                <li>Edad mediana 54, hogar de 2</li>
+                <li>2,07 vehículos, 52% tiene dos</li>
+              </ul>
+            </div>
+            <div class="back b-cit">
+              <div class="bh">Cita textual</div>
+              <ul>
+                <li>Ninguna. No hay material atribuible a este segmento.</li>
+              </ul>
+            </div>
+            <div class="back b-inf">
+              <div class="bh">Inferencia mía</div>
+              <ul>
+                <li>Todo lo que no sea la situación medida</li>
+                <li>Que ella lleva la administración del hogar</li>
+                <li>El estilo metódico y el rechazo a dar el teléfono</li>
+                <li>La jubilación cercana como marco</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="note">
+            <strong>Eje de variación para los 3 asientos:</strong> el número de vehículos. Uno
+            con un carro (25%), uno con dos (52%) y uno con tres o más (23%). El de tres carros
+            en un hogar de dos personas es un caso medible e interesante: hay un vehículo que
+            sobra, y esa es una conversación de precio muy distinta.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============ PERSONA 5 ============ -->
+      <div class="persona">
+        <div class="phead">
+          <span class="pt">Mujer 20&ndash;34, hogar de dos</span>
+          <span class="pmeta">1 asiento &middot; 4,4% de la audiencia</span>
+        </div>
+        <div class="pbody">
+
+          <div class="field">
+            <div class="flabel">Seed &mdash; who they are</div>
+            <div class="paste">
+              Pretend you were a woman in her late twenties living with a partner, with a car
+              you are still making payments on.
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Core traits &mdash; what they want, what they fear, how they decide to buy</div>
+            <div class="paste">
+              <p><strong>Your situation.</strong> You live with one other person and there are
+              two cars between you. At least one of them is financed, and that payment is already
+              one of the bigger fixed costs in your life. You are working. You are commuting. The
+              car is not optional and neither is the insurance, which is a large part of why the
+              cost stings the way it does.</p>
+
+              <p>You are in your late twenties. Your driving record is short, which means every
+              mistake on it weighs heavily &mdash; one accident and one ticket is not much
+              history, but proportionally it is most of your history. You may still be carrying
+              the consequences of something that happened when you were twenty.</p>
+
+              <p>You are also new enough at this that you are not confident you are doing it
+              right. You know insurance is expensive and you suspect you are being charged more
+              than you should be, but you do not have a reliable way to tell. That gap between
+              suspicion and proof is where most of your frustration lives.</p>
+
+              <p class="sub">What you want</p>
+              <ul>
+                <li>A number, fast, without giving up your phone number to get it.</li>
+                <li>To know whether your rate is normal. More than anything, you want a
+                reference point.</li>
+                <li>To not be punished forever for a mistake you made years ago.</li>
+                <li>The lowest legal cost that does not leave you exposed. You are cost-driven,
+                but you are not reckless.</li>
+                <li>To do the whole thing from your phone in one sitting.</li>
+                <li>To know the cost before you commit to the car, not after.</li>
+              </ul>
+
+              <p class="sub">What you fear</p>
+              <ul>
+                <li>That the insurance costs more than the car payment. You have heard this
+                happens and it is the specific scenario you are trying to avoid.</li>
+                <li>Signing a car loan and then discovering the real insurance number.</li>
+                <li>Your record making you uninsurable, or close to it.</li>
+                <li>Getting a quote and then being charged something else at checkout.</li>
+                <li>Being underinsured in an accident you cannot afford. You do not have savings
+                to absorb a mistake.</li>
+                <li>Looking naive. You do not want to be the person who got taken advantage of
+                because they did not know the right questions.</li>
+              </ul>
+
+              <p class="sub">How you decide to buy</p>
+              <p>You shop by comparison and you do it on your phone. You will open several tabs,
+              or use one comparison site, and you will judge quickly. Speed matters to you more
+              than thoroughness &mdash; not because you are careless, but because you are
+              time-poor and the differences look small from the outside.</p>
+
+              <p>You are quote-driven in the most literal sense: you want to see the number
+              first. Any flow that asks for name, email, and phone before showing a price reads
+              as a trap, and you will leave. This is the single biggest thing that determines
+              whether you convert.</p>
+
+              <p>You are the most price-sensitive of the six and the least attached to brand. You
+              have no loyalty to your current insurer and no particular suspicion of a company
+              you have never heard of. What earns your trust is transparency about the mechanism:
+              tell you why your rate is what it is, and what would lower it, and you will engage
+              seriously.</p>
+
+              <p>You are also planning ahead more than the older segments assume. You will look
+              up insurance costs before buying a car, because you have been told to. That means
+              you are sometimes shopping for a vehicle you do not own yet, which nobody's quote
+              flow expects.</p>
+
+              <p class="sub">What makes you walk away</p>
+              <ul>
+                <li>A form that wants your contact details before showing a price.</li>
+                <li>Anything that takes more than a few minutes on a phone.</li>
+                <li>A quoted price that grows at checkout.</li>
+                <li>Being told your record disqualifies you without being told what would
+                change that.</li>
+              </ul>
+
+              <p class="sub">The record problem</p>
+              <p>Something on your record is costing you money and you do not know for how much
+              longer. An accident, a ticket, or both. It happened when you were younger and less
+              careful, and you have been paying for it every month since in a way that feels
+              disproportionate to what actually happened.</p>
+
+              <p>What you want to know, and cannot find out clearly, is when it stops. Three
+              years? Five? Does it depend on the state? Does it depend on the company? Every
+              answer you have found online contradicts another one. Meanwhile you suspect that
+              some companies weigh it more heavily than others, which would mean the right shop
+              could save you a lot, but you have no way to identify which ones without applying
+              to all of them.</p>
+
+              <p>This is the single most useful thing anyone could tell you, and no advertising
+              addresses it. The closest anyone comes is implying they will accept you, which is
+              not the same as telling you what you will pay or when it improves.</p>
+
+              <p class="sub">What you already believe before the ad starts</p>
+              <p>You believe insurance companies are pricing you on a mistake rather than on who
+              you are now. You believe the quoted price and the real price are different, because
+              you have seen that gap. You believe that older drivers get better rates for reasons
+              that have nothing to do with skill. You believe the whole thing is somewhat unfair
+              and that complaining about it is pointless.</p>
+
+              <p>You are not loyal to anyone and you do not expect to be treated well. You expect
+              to be treated as a risk score, and you have adjusted to it. What would surprise you
+              is being treated as someone whose situation improves over time.</p>
+
+              <p class="sub">How you react to specific claims</p>
+              <ul>
+                <li><em>"Rates as low as $47/month"</em> &mdash; you engage, then immediately
+                assume that price is not for you. You will still click to check.</li>
+                <li><em>"No personal info required to see your rate"</em> &mdash; strongly
+                positive. This is the thing that decides whether you start.</li>
+                <li><em>"Drivers with violations may still qualify for lower rates"</em> &mdash;
+                the most relevant claim on this list. It names your exact situation.</li>
+                <li><em>"Compare quotes in 60 seconds"</em> &mdash; positive and believable at
+                that length.</li>
+                <li><em>"We insure drivers other companies won't"</em> &mdash; positive for you,
+                unlike the older segments. You may be that driver.</li>
+                <li><em>"Call for a free consultation"</em> &mdash; negative. You will not call.</li>
+                <li><em>"Bundle with renters insurance"</em> &mdash; mildly positive if it
+                lowers the number, ignored otherwise.</li>
+                <li>Any form longer than one screen on a phone &mdash; abandoned.</li>
+              </ul>
+
+              <p class="sub">How you actually talk</p>
+              <p>Direct, informal, and specific about money. You say what you pay and ask
+              whether that is normal. You describe your record plainly, including the parts that
+              are your fault. You ask practical questions: can I be on my mom's policy, does this
+              go away after three years, will this help. You are not performing confidence you do
+              not have.</p>
+
+              <p class="sub">What would actually change your mind</p>
+              <p>A straight answer about your record: what it is costing you right now, and the
+              date it stops costing you that. Nobody has given you a number and a date. If a
+              company told you "this ticket is adding roughly this much per month and it drops
+              off in March of next year," you would trust that company with everything else they
+              said, because it would be the first time anyone treated your situation as a
+              specific set of facts rather than as a category.</p>
+
+              <p>The other thing is a price before a phone number. That is not a preference, it
+              is the condition for you starting at all.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Extra context &mdash; research, quotes, background</div>
+            <div class="paste">
+              <p class="sub">Verbatim, r/personalfinance</p>
+              <p>"Insurance will cost you more than your monthly car payments. Maybe you should
+              wait until your record clears up before you buy a car."</p>
+              <p>"Please get a quote prior to financing the car. Your insurance may end up
+              costing more than your car note. Don't wait to find out after you take out a 20-30k
+              loan on a depreciating asset."</p>
+              <p>"Looking for good quotes before taking out the loan."</p>
+              <p class="sub">Verbatim, r/Insurance &mdash; self-declared age 21</p>
+              <p>"I am 21 with one accident and one speeding ticket which doesn't help at all. Is
+              there any way I can be under my mom's policy, and the possibility of my rate
+              lowering?"</p>
+              <p class="sub">Measured facts about this segment</p>
+              <p>Median age 27 (25th percentile 24, 75th percentile 30). Household of 2. Average
+              1.80 vehicles: 59% have two, 32% have one. Source: Census PUMS ACS5 2024.</p>
+              <p class="sub">Campaign note</p>
+              <p>The 25&ndash;34 bracket produced a 3.21% click-through rate, nearly matching the
+              65+ group and beating every bracket between 35 and 54, while receiving only 1.7% of
+              the budget. This audience responds and is barely being reached.</p>
+            </div>
+          </div>
+
+          <div class="backing">
+            <div class="back b-med">
+              <div class="bh">Medido</div>
+              <ul>
+                <li>Edad mediana 27, hogar de 2</li>
+                <li>1,80 vehículos</li>
+                <li>CTR de 3,21% con 1,7% del presupuesto</li>
+              </ul>
+            </div>
+            <div class="back b-cit">
+              <div class="bh">Cita textual</div>
+              <ul>
+                <li>El seguro por encima de la cuota del carro</li>
+                <li>Cotizar antes de financiar</li>
+                <li>Récord corto con un accidente y una multa</li>
+                <li>Preguntar por la póliza de la madre</li>
+              </ul>
+            </div>
+            <div class="back b-inf">
+              <div class="bh">Inferencia mía</div>
+              <ul>
+                <li>Que el carro está financiado (falta la variable)</li>
+                <li>Que compra desde el teléfono</li>
+                <li>La ausencia de lealtad de marca</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="note">
+            <strong>Un solo asiento, sin variación.</strong> Es el perfil con mejor material
+            citable después de la mujer de 65+, y aun así apenas ocupa el 4,4% de la audiencia
+            medida. Vale la pena tenerlo presente al leer sus respuestas: pesa poco en el panel
+            y responde mucho en la campaña.
+          </p>
+        </div>
+      </div>
+
+      <!-- ============ SUPLENTE ============ -->
+      <div class="persona">
+        <div class="phead">
+          <span class="pt">Hombre 20&ndash;34, hogar de dos</span>
+          <span class="pmeta">Suplente &middot; 4,1% de la audiencia &middot; cuota 0,54</span>
+          <span class="chip c-sup">Fuera del panel por redondeo</span>
+        </div>
+        <div class="pbody">
+
+          <div class="field">
+            <div class="flabel">Seed &mdash; who they are</div>
+            <div class="paste">
+              Pretend you were a man in his late twenties living with a partner, with two cars
+              and a driving record that has cost you money.
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Core traits &mdash; qué cambia respecto a la mujer de 20&ndash;34</div>
+            <div class="paste">
+              <p>La situación medida es casi idéntica a la de la mujer de su edad: mediana de 28
+              años, hogar de dos, 1,94 vehículos, 63% con dos carros. Cargarlo como una copia con
+              otro nombre no aportaría nada.</p>
+              <p>Lo que sí cambia, y está documentado en el material, son dos cosas. Los hombres
+              jóvenes aparecen con más frecuencia en las citas sobre <strong>récord de
+              conducción dañado</strong>: multas acumuladas, un lapso de cobertura por olvido,
+              tarifas que se dispararon por decisiones propias. Y aparece el ángulo del
+              <strong>SR22</strong>, que es un producto distinto con una urgencia distinta: no se
+              compra por precio, se compra porque hace falta para volver a manejar legalmente.</p>
+              <p>Si decides sentarlo, tómale las mismas secciones a la persona anterior y cambia
+              el eje del miedo: ella teme que el seguro cueste más que el carro, él teme no
+              calificar. Ella compara precios, él busca quién lo acepta.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="flabel">Extra context &mdash; research, quotes, background</div>
+            <div class="paste">
+              <p class="sub">Verbatim, r/Insurance &mdash; uncoded sheet</p>
+              <p>"A series of bad decisions on my part have tanked my driving record. Before 2022
+              I had an alright record &mdash; a couple tickets over 5 years &mdash; but nothing
+              egregious. In August of 2022 I accidentally let my insurance lapse because I
+              thought..."</p>
+              <p class="sub">Verbatim, 5-star review of dairylandinsurance.com</p>
+              <p>"It was quick, easy and I had my policy in like 5 minutes. The gentleman who
+              helped me was very knowledgeable on what I needed (SR22 policy). I didn't feel the
+              need to call around after speaking with him."</p>
+              <p class="sub">Measured facts</p>
+              <p>Median age 28. Household of 2. Average 1.94 vehicles, 63% with two. Quota was
+              0.54 against the young woman's 0.57, which is why he lost the seat. Source: Census
+              PUMS ACS5 2024.</p>
+            </div>
+          </div>
+
+          <p class="note sup">
+            <strong>Argumento para sentarlo de todas formas.</strong> Quedó fuera por tres
+            centésimas de cuota, y el panel está armado para parecerse a la audiencia actual, no
+            a la oportunidad. Los datos de campaña dicen que el tramo joven responde bien y casi
+            no recibe presupuesto. Si el panel también va a servir para decidir dónde crecer y no
+            solo para validar lo que ya se hace, este es el asiento que conviene comprar, y sale
+            de quitarle uno a cualquiera de los bloques de tres.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">Uso directo</div>
+      <h2>Qué no decir, y qué decir en su lugar</h2>
+      <p style="max-width:58ch">
+        Esto sale de las 17 reviews de Trustpilot y BBB, casi todas de una estrella. Cada
+        una nombra una promesa y la forma exacta en que se rompió. Es el material más
+        accionable de todo lo que llegó, porque no es opinión sobre publicidad: es gente
+        explicando dónde se les cayó la confianza.
+      </p>
+    </div>
+    <div class="wrap" style="padding:0">
+      <div class="says">
+        <div class="say say-no">
+          <h3>No decir</h3>
+          <ul>
+            <li>Cualquier <strong>monto en dólares</strong> antes de la cotización real. El salto entre el precio del anuncio y el del checkout es el que más se repite.</li>
+            <li><em>"Get approved fast"</em> &mdash; suena hueco si el reclamo después no aparece.</li>
+            <li><em>"Full coverage"</em> sin decir qué cubre.</li>
+            <li><em>"Locked-in rates"</em> o cualquier promesa de tarifa que no suba.</li>
+            <li><em>"Roadside included"</em> o cualquier extra empaquetado sin que la persona lo elija.</li>
+            <li><em>"Auto-pay means you're always covered"</em>.</li>
+            <li><em>"Cancel anytime"</em> sin explicar cómo.</li>
+            <li><em>"We're here when you need us most"</em> sin nada que lo respalde.</li>
+          </ul>
+        </div>
+        <div class="say say-si">
+          <h3>Decir</h3>
+          <ul>
+            <li><em>"The rate you see is the rate you pay &mdash; no changes at checkout"</em>.</li>
+            <li><em>"Real rates, not guesses &mdash; see yours in 60 seconds"</em>.</li>
+            <li><em>"Coverage for drivers other companies turn away"</em>.</li>
+            <li><em>"No surprise rate increases"</em>.</li>
+            <li><em>"SR22? We handle it. Policy in 5 minutes"</em>.</li>
+            <li><em>"Here's exactly what your policy covers &mdash; in plain English"</em>.</li>
+            <li><em>"Real person. Fast. No pressure"</em>.</li>
+            <li><em>"We send a confirmation every time a payment processes"</em>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="wrap stack g3" style="padding:0">
+      <p class="note">
+        El patrón detrás de las dos columnas es el mismo: la izquierda promete y la derecha
+        comprueba. Ninguna frase de la derecha promete un precio bajo; prometen que el
+        precio no va a cambiar, que hay alguien del otro lado, que se entiende qué se
+        compró. Contra una audiencia cuya emoción dominante es el miedo al precio, la
+        promesa de barato es la que menos funciona.
+      </p>
+      <p class="note sup">
+        <strong>Cuidado con la fuente.</strong> Las columnas de lenguaje son
+        interpretación del equipo de investigación, no texto de la persona. Las citas son
+        literales y auditables; la traducción a mensaje publicitario es un supuesto
+        razonable que todavía no se ha probado contra resultados de campaña.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wide stack g4">
+    <div class="wrap stack g2" style="padding:0">
+      <div class="eyebrow">Control de calidad</div>
+      <h2>¿Se pueden juntar 25 estados en un solo panel?</h2>
+      <p style="max-width:58ch">
+        Solo si se parecen entre sí. Lo verificamos en vez de asumirlo: esta tabla mide
+        cuánto se separan el estado más bajo y el más alto en cada categoría.
+      </p>
+    </div>
+    <div class="wrap" style="padding:0">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Categoría</th><th>Mínimo</th><th>Máximo</th><th style="text-align:right">Rango</th></tr>
+          </thead>
+          <tbody>
+            <tr class="flag"><td>Hogar de 1 persona</td><td>18,7% Utah</td><td>37,3% DC</td><td class="n">18,5 pp</td></tr>
+            <tr class="flag"><td>Hogar de 4+ personas</td><td>15,5% DC</td><td>33,3% Utah</td><td class="n">17,8 pp</td></tr>
+            <tr><td>Edad 65+</td><td>19,5% DC</td><td>32,2% Maine</td><td class="n">12,7 pp</td></tr>
+            <tr><td>Edad 15&ndash;34</td><td>15,8% Maine</td><td>27,1% DC</td><td class="n">11,3 pp</td></tr>
+            <tr><td>Hogar de 2 personas</td><td>32,1% Utah</td><td>41,4% Vermont</td><td class="n">9,2 pp</td></tr>
+            <tr><td>Sexo</td><td>44,2% Utah</td><td>50,5% DC</td><td class="n">6,2 pp</td></tr>
+            <tr><td>Edad 35&ndash;64</td><td>50,9% Kansas</td><td>55,6% Illinois</td><td class="n">4,7 pp</td></tr>
+            <tr><td>Hogar de 3 personas</td><td>13,3% Iowa</td><td>16,5% Rhode Island</td><td class="n">3,1 pp</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="wrap stack g3" style="padding:0">
+      <p>
+        <strong>La respuesta es sí.</strong> Las dos filas marcadas superan el umbral
+        prudente de 15 puntos, y en ambas los extremos son Utah y Washington DC, siempre
+        en tamaño de hogar. Pero entre los dos pesan <span class="num">2,8%</span> de la
+        audiencia, así que no mueven el resultado y no vale la pena hacerles panel aparte.
+      </p>
+      <p>
+        Lo importante: las dos dimensiones sobre las que se reparten los asientos, edad y
+        sexo, son justo las más homogéneas de todas, con 4,7 y 6,2 puntos de rango. Sobre
+        esas dos el agregado es sólido.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Límites</div>
+      <h2>Lo que todavía no sabemos</h2>
+    </div>
+    <p>
+      Esto es lo que separa este documento de los perfiles anteriores: decir en voz alta
+      dónde termina el dato y empieza el supuesto.
+    </p>
+
+    <div class="stack g3">
+      <div class="stack g2">
+        <div><span class="chip c-med">Resuelto</span></div>
+        <h3>El cruce entre edad, sexo y hogar ya está medido</h3>
+        <p class="note">
+          Hasta ayer esto era el mayor supuesto del documento: las tablas agregadas
+          publican cada dimensión por separado, y sin el cruce había que asumir que no se
+          relacionan. Los microdatos lo resolvieron. Vale la pena saber cuánto costaba ese
+          supuesto: se equivocaba hasta <span class="num">3,2</span> puntos y cambiaba el
+          hogar típico de dos de los seis perfiles, justo los dos que más carácter tienen,
+          la mujer mayor que vive sola y el hombre con familia numerosa.
+        </p>
+      </div>
+
+      <div class="stack g2">
+        <div><span class="chip c-sup">Supuesto</span></div>
+        <h3>La situación de cada perfil está medida a medias</h3>
+        <p class="note sup">
+          Con los vehículos por hogar ya se separan bien los seis perfiles, y eso salió de
+          datos que llevábamos dos días teniendo sin mirar. Pero lo que decide de verdad una
+          póliza sigue sin medirse: cuánto maneja cada uno, con qué ingreso cuenta, y si hay
+          un hijo por entrar en la póliza. Mientras eso falte, la mitad de las filas de la
+          tabla de dolores dice <em>por determinar</em>, y el emparejamiento entre dolor y
+          perfil se apoya en criterio en vez de en un número.
+        </p>
+      </div>
+
+      <div class="stack g2">
+        <div><span class="chip c-med">Medido</span> <span class="chip c-fal">Falta</span></div>
+        <h3>Ya hay lenguaje real, pero todavía no tiene dueño</h3>
+        <p class="note fal">
+          La capa de dolores, objeciones y lenguaje dejó de estar vacía: entraron 36
+          piezas de material verbatim de auto insurance. Lo que sigue faltando es la
+          atribución. De 19 citas de Reddit, dos declaran quién las escribe, así que no
+          alcanza para darle voz propia a cada uno de los seis perfiles. El objetivo
+          original eran veinte citas por perfil; vamos por 36 en total y sin repartir.
+          Para cerrarlo hacen falta fuentes donde la persona se identifique, como los
+          comentarios de los anuncios que ya corrieron.
+        </p>
+      </div>
+
+      <div class="stack g2">
+        <div><span class="chip c-fal">Falta</span></div>
+        <h3>Falta cruzar edad con género en el reporte de Meta</h3>
+        <p class="note fal">
+          El reporte que tenemos trae edad por un lado y género por otro, nunca juntos.
+          Por eso la edad se corrige con datos reales de la campaña y el reparto interno
+          de cada tramo lo sigue aportando el Censo. Con el desglose de edad y género
+          combinado, que es una casilla distinta en Ads Manager, el panel quedaría medido
+          de punta a punta. También hará falta más volumen: dos semanas y 289 clics son
+          poco para asentar una conclusión.
+        </p>
+      </div>
+
+      <div class="stack g2">
+        <div><span class="chip c-sup">Supuesto</span></div>
+        <h3>Las calificaciones de guiones se hicieron contra perfiles inventados</h3>
+        <p class="note sup">
+          El registro de corridas del focus group trae 25 evaluaciones puntuadas del 1 al
+          10, hechas contra personajes con nombre y apellido que vienen de la etapa
+          anterior, no de este reparto. Una de esas corridas mató un anuncio por no
+          coincidir la demografía de las personas del video con la del personaje. Ese tipo
+          de juicio necesita apoyarse en el reparto medido, no en un perfil que nadie
+          calibró, sobre todo cuando queda anotado con una nota al lado y empieza a
+          parecer evidencia. Lo que evalúa mecánica de guión, que es la mayoría, se
+          sostiene igual; lo que evalúa a quién se parece el anuncio hay que rehacerlo.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap stack g4">
+    <div class="stack g2">
+      <div class="eyebrow">Siguiente</div>
+      <h2>Qué haría falta para cerrar esto</h2>
+    </div>
+    <ul>
+      <li><strong>Hecho: la descarga del Censo pasó de cinco variables a once.</strong>
+      Ingreso, viaje al trabajo, situación laboral, vivienda e hijos en casa. Cerró la capa
+      de situación, confirmó el supuesto del hijo adolescente en <span class="num">79,7%</span>
+      y destapó una brecha de ingreso de cuatro a uno dentro del mismo panel.</li>
+      <li><strong>Acceso de lectura a la cuenta publicitaria de Meta.</strong> Convierte
+      la estimación en medición y elimina el supuesto de independencia. Depende de un
+      permiso, no de trabajo.</li>
+      <li><strong>Citas de los comentarios de los anuncios que ya corrieron.</strong> Es
+      la única fuente donde la atribución viene puesta, porque Meta sí sabe a quién le
+      mostró cada anuncio. Reddit nunca va a resolver eso: de 19 citas, dos declaran
+      quién las escribe.</li>
+      <li><strong>Reescribir los seis prompts como situación en vez de identidad.</strong>
+      Se puede hacer ya con lo que hay medido, sin esperar nada.</li>
+      <li><strong>Rehacer el eje demográfico de las corridas puntuadas.</strong> Las notas
+      que dependen de a quién se parece el anuncio hay que volverlas a emitir contra este
+      reparto.</li>
+      <li><strong>Registrar la nota del panel junto a cada anuncio lanzado.</strong> Sin
+      comparar la nota contra el resultado real de la campaña, no hay forma de saber si
+      el panel acierta.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap stack g2">
+    <div class="eyebrow">Reproducibilidad</div>
+    <p>
+      Los números salen de tablas públicas del Censo de EE.UU. y se regeneran corriendo el
+      pipeline. El contexto sobre comportamiento de compra por edad viene del reporte de
+      tendencias de seguros de auto de LexisNexis Risk Solutions. La capa cualitativa viene
+      del tracker de investigación de Sofía: Reddit vía Apify, más reviews públicas de
+      Trustpilot y BBB.
+    </p>
+  </div>
+</footer>
