@@ -165,6 +165,18 @@ def cmd_build(args: argparse.Namespace) -> int:
             config.VAULT_OUT / "marginales-por-estado.csv", index=False
         )
 
+    # Capa 2, la situacion de cada segmento. Sale aparte a proposito: no entra
+    # en el reparto de asientos, sirve para escribir las personas con datos en
+    # vez de con imaginacion. Si el crudo es viejo, avisa y sigue.
+    try:
+        pums = CensusPUMS()
+        sit = pums.situation(_latest_raw(pums.name))
+        out_sit = config.VAULT_OUT / "situacion-por-segmento.csv"
+        sit.to_csv(out_sit, index=False)
+        print(f"Capa de situacion: {len(sit)} segmentos -> {out_sit}")
+    except Exception as exc:
+        print(f"Capa de situacion no disponible ({exc})")
+
     print(f"\nSupuesto: {joint.assumption}")
     print(f"IPF: {joint.iterations} iteraciones, error max {joint.max_error:.2e}\n")
     print(table[table["slots"] > 0].to_string(index=False))
